@@ -1,0 +1,2714 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title id="pageTitle">ClinicCare+ Mobile</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Library สแกนบาร์โค้ดผ่านกล้องมือถือ -->
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Kanit', sans-serif;
+            background-color: #f0f7ff;
+            background-image:
+                radial-gradient(at 0% 0%, rgba(125, 211, 252, 0.35) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(253, 224, 71, 0.25) 0px, transparent 45%),
+                radial-gradient(at 100% 100%, rgba(253, 186, 116, 0.30) 0px, transparent 50%),
+                radial-gradient(at 0% 100%, rgba(147, 197, 253, 0.30) 0px, transparent 50%);
+            background-attachment: fixed;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.80);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1.5px solid rgba(255, 255, 255, 0.88);
+            box-shadow: 0 10px 28px -10px rgba(30, 58, 138, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+        }
+
+        .card-3d {
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+        }
+        .card-3d:active { transform: scale(0.97); }
+
+        .icon-3d {
+            box-shadow: 0 8px 16px -4px rgba(0, 0, 0, 0.15), inset 0 2px 3px rgba(255, 255, 255, 0.55);
+        }
+
+        .dock-glass {
+            background: rgba(255, 255, 255, 0.82);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1.5px solid rgba(255, 255, 255, 0.92);
+            box-shadow:
+                0 18px 36px -10px rgba(30, 58, 138, 0.18),
+                0 4px 12px -2px rgba(56, 189, 248, 0.14),
+                inset 0 2px 2px rgba(255, 255, 255, 0.95);
+        }
+        .dock-icon {
+            box-shadow: 0 6px 14px -4px rgba(0, 0, 0, 0.14), inset 0 2px 3px rgba(255, 255, 255, 0.6);
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .dock-active-dot {
+            width: 18px;
+            height: 4px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #38bdf8, #2563eb);
+            box-shadow: 0 0 8px rgba(56, 189, 248, 0.8);
+        }
+
+        .custom-scrollbar::-webkit-scrollbar { width: 5px; height: 5px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(59, 130, 246, 0.22); border-radius: 10px; }
+        input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+        /* 3D Pastel Loading Overlay (เหมือนเว็บหลัก) */
+        @keyframes floatCloud { 0%, 100% { transform: translateY(0) translateX(0); } 50% { transform: translateY(-8px) translateX(5px); } }
+        @keyframes twinkleStar { 0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; } 50% { transform: scale(1.25) rotate(18deg); opacity: 0.75; } }
+        @keyframes bounceSmiley { 0%, 100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-6px) rotate(6deg); } }
+        @keyframes shimmerMove { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+
+        .anim-cloud-1 { animation: floatCloud 3.5s ease-in-out infinite; }
+        .anim-cloud-2 { animation: floatCloud 4.2s ease-in-out infinite reverse; }
+        .anim-star { animation: twinkleStar 2.2s ease-in-out infinite; }
+        .anim-smiley { animation: bounceSmiley 2s ease-in-out infinite; }
+
+        .loader-bar-outer {
+            background: #ffffff;
+            border: 6px solid #4f86f7;
+            box-shadow: 0 12px 28px -6px rgba(79, 134, 247, 0.45), inset 0 4px 8px rgba(0, 0, 0, 0.12);
+        }
+        .loader-bar-fill {
+            background: linear-gradient(90deg, #ff7e00 0%, #ffbe0b 50%, #9ef01a 100%);
+            box-shadow: inset 0 4px 6px rgba(255, 255, 255, 0.45);
+            position: relative;
+            overflow: hidden;
+        }
+        .loader-bar-fill::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.45), transparent);
+            background-size: 200% 100%;
+            animation: shimmerMove 1.6s linear infinite;
+        }
+
+        /* Scanner Video Container */
+        #qrReader video {
+            border-radius: 1.25rem !important;
+            object-fit: cover !important;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-gray-800 pb-28">
+
+    <!-- ==========================================
+         3D PASTEL LOADING OVERLAY (เหมือนเว็บหลัก)
+    =========================================== -->
+    <div id="pageLoadingOverlay" class="fixed inset-0 z-[999] flex items-center justify-center bg-blue-200/55 backdrop-blur-md transition-opacity duration-500">
+        <div class="relative w-full max-w-sm px-6 py-10 flex flex-col items-center select-none">
+            <svg class="anim-cloud-1 absolute -top-2 left-6 w-20 h-14 drop-shadow-md" viewBox="0 0 100 65" fill="none">
+                <path d="M25 55H78C88 55 95 48 95 39C95 31 89 24 81 23C78 11 67 3 54 3C41 3 30 12 28 24C16 25 7 34 7 44C7 50 15 55 25 55Z" fill="white"/>
+            </svg>
+            <svg class="anim-cloud-2 absolute top-8 right-4 w-24 h-16 drop-shadow-md" viewBox="0 0 100 65" fill="none">
+                <path d="M25 55H78C88 55 95 48 95 39C95 31 89 24 81 23C78 11 67 3 54 3C41 3 30 12 28 24C16 25 7 34 7 44C7 50 15 55 25 55Z" fill="white"/>
+            </svg>
+            <i class="ph-fill ph-sparkle anim-star text-amber-400 text-2xl absolute -top-4 left-24 drop-shadow"></i>
+            <i class="ph-fill ph-sparkle anim-star text-yellow-400 text-3xl absolute top-2 right-16 drop-shadow" style="animation-delay: 0.7s;"></i>
+
+            <h2 class="relative z-10 text-3xl font-extrabold text-white tracking-wide mb-4 drop-shadow-[0_4px_6px_rgba(37,99,235,0.35)]">Loading...</h2>
+
+            <div class="relative w-full max-w-[300px] z-10">
+                <div class="anim-smiley absolute -left-4 -top-4 w-12 h-12 rounded-full bg-gradient-to-br from-yellow-300 via-amber-400 to-orange-400 border-2 border-white shadow-lg flex items-center justify-center z-20">
+                    <div class="flex flex-col items-center">
+                        <div class="flex gap-2 mb-0.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-slate-800"></span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-slate-800"></span>
+                        </div>
+                        <div class="w-3 h-1.5 border-b-2 border-slate-800 rounded-full"></div>
+                    </div>
+                </div>
+                <div class="loader-bar-outer w-full h-11 rounded-full p-1 relative overflow-hidden flex items-center">
+                    <div id="loadingBarFill" class="loader-bar-fill h-full rounded-full transition-all duration-300 ease-out" style="width: 15%;"></div>
+                    <span id="loadingPercentText" class="absolute inset-0 flex items-center justify-center font-extrabold text-base text-white drop-shadow-[0_2px_3px_rgba(0,0,0,0.35)]">15%</span>
+                </div>
+            </div>
+
+            <div class="relative w-full max-w-[300px] h-9 mt-2">
+                <span class="absolute left-8 top-1 w-4 h-4 rounded-full border-[3px] border-pink-400/90"></span>
+                <i class="ph-bold ph-plus text-blue-500 text-base absolute left-24 top-3"></i>
+                <i class="ph-fill ph-heart anim-star text-rose-400 text-xl absolute right-8 top-1 drop-shadow" style="animation-delay: 0.4s;"></i>
+            </div>
+
+            <p id="loadingSubText" class="text-xs font-semibold text-blue-900/75 bg-white/75 px-4 py-1 rounded-full shadow-sm">กำลังเชื่อมต่อระบบคลังยา...</p>
+        </div>
+    </div>
+
+    <!-- TOAST แจ้งเตือนเล็กๆ ด้านบน (ตอนยิงบาร์โค้ดติด) -->
+    <div id="quickToast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[200] hidden px-4 py-2.5 rounded-full bg-slate-900/90 text-white text-xs font-bold shadow-xl flex items-center gap-2 transition-all">
+        <i class="ph-fill ph-check-circle text-emerald-400 text-base"></i>
+        <span id="quickToastText">เพิ่มรายการแล้ว</span>
+    </div>
+
+    <!-- ==========================================
+         TOP HEADER (ชื่อร้านที่ตั้งค่าได้ + เมนูลัด 4 เมนู)
+    =========================================== -->
+    <header class="sticky top-0 z-30 px-3 pt-3 pb-2">
+        <div class="max-w-3xl mx-auto glass rounded-3xl px-4 py-3 space-y-3">
+            <!-- แถวบน: โลโก้ + ชื่อร้าน + ปุ่มรีเฟรช + ตั้งค่า -->
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="icon-3d w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-400 via-blue-500 to-indigo-600 text-white flex items-center justify-center flex-shrink-0">
+                        <i class="ph-fill ph-pill text-2xl"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h1 id="headerShopName" class="text-base sm:text-lg font-extrabold text-gray-900 truncate leading-tight">ClinicCare+ คลินิกเวชกรรม</h1>
+                        <p class="text-[11px] text-gray-500 truncate">ระบบคลังยามือถือ • รองรับสแกนบาร์โค้ด</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5 flex-shrink-0">
+                    <button type="button" onclick="bootMobileApp(true)" title="รีเฟรชข้อมูล" class="w-9 h-9 rounded-2xl bg-white/90 border border-blue-100 text-indigo-600 flex items-center justify-center shadow-sm active:scale-95 transition-transform">
+                        <i class="ph-bold ph-arrows-clockwise text-lg"></i>
+                    </button>
+                    <button type="button" onclick="openSettingsModal()" title="ตั้งค่าร้านและการเชื่อมต่อ" class="w-9 h-9 rounded-2xl bg-white/90 border border-blue-100 text-gray-700 flex items-center justify-center shadow-sm active:scale-95 transition-transform">
+                        <i class="ph-fill ph-gear text-lg"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- แถบล่าง: ปุ่มเลือก 4 เมนูหลัก (ตัวหลักคือ จ่ายยา) -->
+            <div class="grid grid-cols-4 gap-1.5">
+                <button type="button" id="topTab-pos" onclick="switchMainTab('pos')" class="py-2 px-1 rounded-2xl text-xs font-bold flex items-center justify-center gap-1 bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-md shadow-sky-500/25 transition-all">
+                    <i class="ph-fill ph-hand-coins text-sm"></i><span>จ่ายยา</span>
+                </button>
+                <button type="button" id="topTab-stockin" onclick="switchMainTab('stockin')" class="py-2 px-1 rounded-2xl text-xs font-bold flex items-center justify-center gap-1 bg-white/80 text-gray-600 border border-gray-200/70 transition-all">
+                    <i class="ph-fill ph-download-simple text-sm text-amber-500"></i><span>รับเข้า</span>
+                </button>
+                <button type="button" id="topTab-inventory" onclick="switchMainTab('inventory')" class="py-2 px-1 rounded-2xl text-xs font-bold flex items-center justify-center gap-1 bg-white/80 text-gray-600 border border-gray-200/70 transition-all">
+                    <i class="ph-fill ph-warehouse text-sm text-orange-500"></i><span>สต็อกยา</span>
+                </button>
+                <button type="button" id="topTab-reports" onclick="switchMainTab('reports')" class="py-2 px-1 rounded-2xl text-xs font-bold flex items-center justify-center gap-1 bg-white/80 text-gray-600 border border-gray-200/70 transition-all">
+                    <i class="ph-fill ph-receipt text-sm text-indigo-500"></i><span>รายงาน</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==========================================
+         MAIN CONTAINER (4 VIEWS)
+    =========================================== -->
+    <main class="max-w-3xl mx-auto px-3 pt-2 space-y-4">
+
+        <!-- ======================================
+             VIEW 1: จ่ายยา / ขายยา (POS - หน้าหลัก)
+        ======================================= -->
+        <section id="view-pos" class="space-y-3 pb-20">
+            <!-- สวิตช์โหมด ขายยาปกติ / ให้บริการ สปสช. -->
+            <div id="posModeCard" class="glass rounded-3xl p-3 space-y-2.5 border-sky-200/80 transition-colors">
+                <div class="flex bg-white/90 p-1 rounded-full border border-black/5 shadow-inner">
+                    <button type="button" id="btnModeNormal" onclick="setDispenseMode('normal')" class="flex-1 py-2 rounded-full text-xs font-bold bg-sky-500 text-white shadow-sm flex items-center justify-center gap-1.5 transition-all">
+                        <i class="ph-fill ph-shopping-bag text-base"></i> ขายยาปกติ
+                    </button>
+                    <button type="button" id="btnModeNhso" onclick="setDispenseMode('nhso')" class="flex-1 py-2 rounded-full text-xs font-bold text-gray-500 flex items-center justify-center gap-1.5 transition-all">
+                        <i class="ph-fill ph-first-aid-kit text-base"></i> ให้บริการ สปสช.
+                    </button>
+                </div>
+
+                <!-- เลขใบจ่าย + เลข ปชช. สปสช. -->
+                <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+                    <input type="hidden" id="outDocRef">
+                    <input type="hidden" id="outCid">
+                    <span id="outDocRefBadge" class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-sky-100/90 text-sky-800 border border-sky-200 text-xs font-mono font-bold">
+                        <i class="ph-fill ph-receipt"></i> <span id="outDocRefText">OUT-...</span>
+                    </span>
+                    <button type="button" id="outCidBadge" onclick="openNhsoCidModal()" class="hidden inline-flex items-center gap-1 px-3 py-1 rounded-full bg-orange-100 text-orange-800 border border-orange-200 text-xs font-mono font-bold">
+                        <i class="ph-fill ph-identification-card text-orange-600"></i>
+                        <span>CID: <span id="outCidBadgeText">-</span></span>
+                        <i class="ph-bold ph-pencil-simple text-[11px]"></i>
+                    </button>
+                </div>
+
+                <!-- ช่องค้นหา + ปุ่มยิงบาร์โค้ดกล้อง -->
+                <div class="flex gap-2">
+                    <div class="relative flex-1">
+                        <i class="ph ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                        <input type="text" id="outDrugSearch" oninput="renderOutProductGrid()" onkeydown="handleOutBarcodeEnter(event)" placeholder="ค้นหาชื่อยา ล็อต หรือบาร์โค้ด..." class="w-full pl-9 pr-3 py-2.5 bg-white border border-gray-200 rounded-2xl text-sm outline-none focus:border-sky-400 shadow-sm">
+                    </div>
+                    <button type="button" onclick="openBarcodeScanner('pos')" class="px-4 py-2.5 rounded-2xl bg-gradient-to-br from-sky-500 to-blue-600 text-white font-bold text-xs flex items-center gap-1.5 shadow-md shadow-sky-500/30 active:scale-95 transition-transform flex-shrink-0">
+                        <i class="ph-bold ph-barcode text-lg"></i> สแกน
+                    </button>
+                </div>
+            </div>
+
+            <!-- กริดรายการยาคงเหลือ (FEFO) -->
+            <div id="outProductGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+
+            <!-- แถบตะกร้าลอยด้านล่าง (เหนือ Bottom Dock) -->
+            <div id="posFloatingCartBar" class="fixed bottom-[86px] left-1/2 -translate-x-1/2 z-30 w-[94%] max-w-3xl hidden">
+                <button type="button" onclick="openCartDrawer()" id="posCartBarBtn" class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-xl shadow-sky-500/35 flex items-center justify-between active:scale-[0.98] transition-transform">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-8 h-8 rounded-xl bg-white/20 flex items-center justify-center font-extrabold text-sm" id="posBarCount">0</span>
+                        <div class="text-left">
+                            <span class="block text-xs font-bold leading-tight">ดูตะกร้า / ชำระเงิน</span>
+                            <span class="block text-[10px] opacity-85" id="posBarSub">แตะเพื่อสรุปยอดจ่ายยา</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-lg font-extrabold" id="posBarTotal">0.00 ฿</span>
+                        <i class="ph-bold ph-caret-right text-lg"></i>
+                    </div>
+                </button>
+            </div>
+        </section>
+
+        <!-- ======================================
+             VIEW 2: รับยาเข้าสต็อก (Stock In)
+        ======================================= -->
+        <section id="view-stockin" class="hidden space-y-3 pb-10">
+            <!-- แถบสถานะฉบับร่าง Auto-Save -->
+            <div id="stockInDraftRow" class="hidden glass rounded-2xl px-3.5 py-2 flex items-center justify-between gap-2">
+                <span id="stockInDraftBadge" class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700">
+                    <i class="ph-fill ph-cloud-check text-base"></i>
+                    <span id="stockInDraftBadgeText">บันทึกฉบับร่างแล้ว</span>
+                </span>
+                <button type="button" onclick="confirmClearStockInDraft()" class="px-3 py-1 rounded-full bg-rose-50 text-rose-600 border border-rose-200 text-[11px] font-bold flex items-center gap-1">
+                    <i class="ph-bold ph-trash"></i> ล้างร่าง
+                </button>
+            </div>
+
+            <!-- การ์ด 1: ข้อมูลเอกสาร -->
+            <div class="glass rounded-3xl p-4 space-y-3">
+                <h3 class="font-bold text-indigo-900 text-sm flex items-center gap-1.5">
+                    <i class="ph-fill ph-file-text text-indigo-500 text-lg"></i> ข้อมูลเอกสารรับเข้า
+                </h3>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-[11px] font-bold text-gray-500 mb-1">เลขเอกสาร (อัตโนมัติ)</label>
+                        <input type="text" id="docRef" readonly class="w-full px-3 py-2 bg-indigo-50/70 border border-indigo-100 rounded-xl text-xs font-mono font-bold text-indigo-700 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-gray-500 mb-1">Lot No. (อัตโนมัติ)</label>
+                        <input type="text" id="itemLot" readonly placeholder="รอเลือก Exp" class="w-full px-3 py-2 bg-indigo-50/70 border border-indigo-100 rounded-xl text-xs font-mono font-bold text-indigo-700 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-gray-600 mb-1">วันที่รับเข้า <span class="text-red-500">*</span></label>
+                        <input type="date" id="docDate" onchange="fetchNextDocRef(); autoGenerateLotNo();" class="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-xs outline-none focus:border-indigo-400">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-gray-600 mb-1">ผู้จัดจำหน่าย (Supplier)</label>
+                        <input type="text" id="docSupplier" placeholder="ชื่อบริษัท..." class="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-xs outline-none focus:border-indigo-400">
+                    </div>
+                </div>
+            </div>
+
+            <!-- การ์ด 2: กรอกรายละเอียดยา -->
+            <div class="glass rounded-3xl p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-bold text-indigo-900 text-sm flex items-center gap-1.5">
+                        <i class="ph-fill ph-pill text-indigo-500 text-lg"></i> รายละเอียดยาที่รับเข้า
+                    </h3>
+                    <span id="drugMatchBadge" class="hidden text-[10px] font-bold px-2.5 py-0.5 rounded-full"></span>
+                </div>
+
+                <!-- บาร์โค้ดพร้อมปุ่มยิงกล้อง (ยิงแล้วค้นหายาเดิมให้ทันทีด้วย) -->
+                <div>
+                    <label class="block text-[11px] font-bold text-gray-600 mb-1">เลขบาร์โค้ด (สแกนเพื่อเติมข้อมูลหรือผูกบาร์โค้ด)</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="itemBarcode" oninput="onStockInBarcodeInput()" placeholder="ยิงสแกนหรือพิมพ์บาร์โค้ด..." class="flex-1 px-3 py-2.5 bg-white border border-gray-200 rounded-xl text-sm font-mono outline-none focus:border-indigo-400">
+                        <button type="button" onclick="openBarcodeScanner('stockin')" class="px-3.5 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold flex items-center gap-1 shadow-sm active:scale-95 flex-shrink-0">
+                            <i class="ph-bold ph-barcode text-base"></i> สแกน
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ชื่อรายการยา -->
+                <div>
+                    <label class="block text-[11px] font-bold text-gray-600 mb-1">ชื่อรายการยา <span class="text-red-500">*</span></label>
+                    <input type="text" id="itemDrug" list="drugListOptions" oninput="onStockInDrugInput()" placeholder="พิมพ์ชื่อยาเดิม หรือพิมพ์ชื่อยาใหม่..." class="w-full px-3.5 py-2.5 bg-white border border-gray-200 rounded-xl text-sm outline-none focus:border-indigo-400">
+                </div>
+
+                <!-- กล่องยาใหม่ (แสดงเมื่อไม่พบในทะเบียน) -->
+                <div id="newDrugExtraBox" class="hidden p-3 bg-amber-50/90 border border-amber-200 rounded-2xl space-y-2">
+                    <div class="text-[11px] font-bold text-amber-800 flex items-center gap-1">
+                        <i class="ph-fill ph-sparkle text-amber-500"></i> ยาใหม่ — สร้างทะเบียนยาให้อัตโนมัติ
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <label class="block text-[10px] font-bold text-amber-900 mb-0.5">รหัสยา</label>
+                            <input type="text" id="itemNewDrugId" readonly class="w-full px-2 py-1.5 bg-amber-100/70 border border-amber-200 rounded-lg text-[11px] font-mono font-bold text-amber-900">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-amber-900 mb-0.5">หมวดหมู่</label>
+                            <input type="text" id="itemNewCategory" list="drugCategoryOptions" value="ทั่วไป" oninput="autoGenerateNewDrugId()" class="w-full px-2 py-1.5 bg-white border border-amber-200 rounded-lg text-[11px] outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-amber-900 mb-0.5">เตือนสต็อกต่ำ</label>
+                            <input type="number" id="itemNewReorder" min="0" value="20" class="w-full px-2 py-1.5 bg-white border border-amber-200 rounded-lg text-[11px] font-bold text-center outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- หน่วยนับ + Exp Date -->
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-[11px] font-bold text-gray-600 mb-1">หน่วยนับ <span class="text-red-500">*</span></label>
+                        <input type="text" id="itemUnit" oninput="calculateItemPreview()" placeholder="เม็ด, แผง, ขวด" class="w-full px-3 py-2.5 bg-white border border-gray-200 rounded-xl text-sm outline-none focus:border-indigo-400">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-orange-600 mb-1">วันหมดอายุ (Exp) <span class="text-red-500">*</span></label>
+                        <input type="date" id="itemExp" onchange="autoGenerateLotNo()" class="w-full px-3 py-2.5 bg-orange-50/70 border border-orange-200 rounded-xl text-sm outline-none focus:border-indigo-400">
+                    </div>
+                </div>
+
+                <!-- ถ่ายรูปยา -->
+                <div>
+                    <label class="block text-[11px] font-bold text-gray-600 mb-1">ถ่ายรูปยา / แพ็กเกจ</label>
+                    <div class="flex items-center gap-2.5">
+                        <label class="flex-1 flex items-center justify-center px-3 py-2.5 bg-white border border-dashed border-indigo-200 rounded-xl cursor-pointer text-xs font-bold text-indigo-700 active:bg-indigo-50">
+                            <i class="ph-bold ph-camera text-lg mr-1.5"></i>
+                            <span id="photoLabelText">แตะเพื่อถ่ายรูป / เลือกรูป</span>
+                            <input type="file" id="itemPhoto" accept="image/jpeg,image/png,image/webp,image/gif" capture="environment" class="hidden" onchange="handleDrugPhoto(this)">
+                        </label>
+                        <input type="hidden" id="itemPhotoBase64">
+                        <img id="previewItemPhoto" src="" class="h-11 w-11 object-cover rounded-xl border border-gray-200 hidden cursor-pointer" onclick="if(this.src) window.open(this.src)">
+                        <button type="button" id="btnRemovePhoto" onclick="removeDrugPhoto()" class="hidden w-10 h-10 rounded-xl bg-red-50 text-red-500 flex items-center justify-center">
+                            <i class="ph-bold ph-trash text-lg"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- คำนวณต้นทุน & ราคาขาย -->
+                <div class="bg-indigo-50/70 border border-indigo-100 rounded-2xl p-3 space-y-2.5">
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <label class="block text-[10px] font-bold text-indigo-900 mb-0.5">ทุนรวม (฿) *</label>
+                            <input type="number" id="itemTotalCost" min="0" step="0.01" placeholder="0.00" oninput="calculateItemPreview()" class="w-full px-2.5 py-2 bg-white border border-indigo-200 rounded-xl text-sm font-bold outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-gray-600 mb-0.5">รับมา (กล่อง)</label>
+                            <input type="number" id="itemBuyQty" min="1" value="1" oninput="calculateItemPreview()" class="w-full px-2 py-2 text-center bg-white border border-gray-200 rounded-xl text-sm font-bold outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-gray-600 mb-0.5">บรรจุ (ย่อย)</label>
+                            <input type="number" id="itemPackSize" min="1" value="1" oninput="calculateItemPreview()" class="w-full px-2 py-2 text-center bg-white border border-gray-200 rounded-xl text-sm font-bold outline-none">
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between bg-white/90 px-3 py-2 rounded-xl border border-indigo-100 text-xs">
+                        <span>รวมเข้าคลัง: <b id="previewTotalBase" class="text-indigo-600 text-sm">1</b> <span id="previewUnitText" class="text-gray-500">หน่วย</span></span>
+                        <span>ทุน/หน่วย: <b id="previewUnitCost" class="text-emerald-600 text-sm">0.00</b> ฿</span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 items-center">
+                        <div>
+                            <label class="block text-[10px] font-bold text-teal-800 mb-0.5">ราคาขาย/หน่วย (฿) *</label>
+                            <input type="number" id="itemSellingPrice" min="0" step="0.01" placeholder="0.00" oninput="calculateItemPreview()" class="w-full px-2.5 py-2 bg-white border border-teal-200 rounded-xl text-sm font-bold text-teal-700 outline-none">
+                        </div>
+                        <div class="bg-white/90 px-3 py-2 rounded-xl border border-teal-100 text-right">
+                            <span class="block text-[10px] font-bold text-gray-400">กำไร/หน่วย</span>
+                            <span id="previewProfit" class="font-bold text-teal-600 text-sm">0.00 ฿</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ปุ่มเพิ่มรายการ -->
+                <div class="flex gap-2">
+                    <button type="button" id="btnCancelEditStaging" onclick="clearItemInputForm()" class="hidden px-4 py-3 bg-gray-100 text-gray-600 rounded-xl text-xs font-bold">ยกเลิก</button>
+                    <button type="button" id="btnAddStaging" onclick="addItemToStaging()" class="flex-1 py-3 bg-indigo-100 text-indigo-700 active:bg-indigo-200 rounded-xl text-sm font-bold flex items-center justify-center gap-1.5 shadow-sm">
+                        <i class="ph-bold ph-plus-circle text-lg"></i> เพิ่มเข้ารายการรับเข้า
+                    </button>
+                </div>
+            </div>
+
+            <!-- การ์ด 3: รายการเตรียมบันทึก -->
+            <div class="glass rounded-3xl p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-bold text-gray-800 text-sm flex items-center gap-1.5">
+                        <i class="ph-fill ph-list-checks text-emerald-500 text-lg"></i> รายการเตรียมบันทึก
+                    </h3>
+                    <span class="text-xs font-bold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full"><span id="stagedCount">0</span> รายการ</span>
+                </div>
+
+                <div id="stagedItemsContainer" class="space-y-2.5">
+                    <div id="emptyStagedState" class="py-6 text-center text-gray-400 text-xs">ยังไม่มีรายการยาที่เพิ่มไว้</div>
+                </div>
+
+                <div class="pt-3 border-t border-gray-200/80 flex items-center justify-between gap-3">
+                    <div>
+                        <span class="block text-[11px] text-gray-500">มูลค่ารวมทั้งหมด</span>
+                        <span class="font-extrabold text-emerald-600 text-xl"><span id="grandTotalCost">0.00</span> ฿</span>
+                    </div>
+                    <button type="button" id="btnSaveStockIn" onclick="submitStockIn()" disabled class="px-6 py-3 bg-gradient-to-b from-blue-500 to-indigo-600 text-white rounded-full text-sm font-bold shadow-lg shadow-indigo-500/30 disabled:opacity-45">
+                        บันทึกรับเข้าสต็อก
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================
+             VIEW 3: สต็อกยา (Inventory + แก้รูป & บาร์โค้ด)
+        ======================================= -->
+        <section id="view-inventory" class="hidden space-y-3 pb-10">
+            <div class="glass rounded-3xl p-3.5 space-y-2.5">
+                <div class="flex gap-2">
+                    <div class="relative flex-1">
+                        <i class="ph ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                        <input type="text" id="invSearchInput" oninput="renderInventoryList()" placeholder="ค้นหาชื่อยา, รหัส, บาร์โค้ด..." class="w-full pl-9 pr-3 py-2.5 bg-white border border-gray-200 rounded-2xl text-sm outline-none focus:border-amber-400 shadow-sm">
+                    </div>
+                    <button type="button" onclick="openBarcodeScanner('inventory')" class="px-4 py-2.5 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-md shadow-orange-400/30 active:scale-95 flex-shrink-0">
+                        <i class="ph-bold ph-barcode text-lg"></i> สแกน
+                    </button>
+                </div>
+
+                <!-- ปุ่มกรองสถานะ -->
+                <div class="flex gap-1.5 overflow-x-auto pb-0.5">
+                    <button type="button" id="invF-all" onclick="setInvFilter('all')" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-orange-500 text-white shadow-sm whitespace-nowrap">ทั้งหมด (<span id="invCntAll">0</span>)</button>
+                    <button type="button" id="invF-low" onclick="setInvFilter('low')" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-red-600 border border-red-200 whitespace-nowrap">ใกล้หมด (<span id="invCntLow">0</span>)</button>
+                    <button type="button" id="invF-out" onclick="setInvFilter('out')" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-gray-600 border border-gray-200 whitespace-nowrap">หมดสต็อก (<span id="invCntOut">0</span>)</button>
+                </div>
+            </div>
+
+            <!-- รายการสต็อกยาแบบการ์ด (แตะเพื่อแก้รูป/บาร์โค้ด/ดูล็อต) -->
+            <div id="invListContainer" class="space-y-2.5"></div>
+        </section>
+
+        <!-- ======================================
+             VIEW 4: รายงาน (บิลจ่ายยา & บิลรับยาเข้า)
+        ======================================= -->
+        <section id="view-reports" class="hidden space-y-3 pb-10">
+            <div class="glass rounded-3xl p-3.5 space-y-3">
+                <!-- แท็บสลับ บิลจ่ายยา / บิลรับเข้า -->
+                <div class="flex bg-white/90 p-1 rounded-full border border-black/5 shadow-inner">
+                    <button type="button" id="repTab-receipts" onclick="switchReportTab('receipts')" class="flex-1 py-2 rounded-full text-xs font-bold bg-indigo-600 text-white shadow-sm flex items-center justify-center gap-1.5">
+                        <i class="ph-fill ph-receipt text-base"></i> บิลจ่ายยา
+                    </button>
+                    <button type="button" id="repTab-stockin" onclick="switchReportTab('stockin')" class="flex-1 py-2 rounded-full text-xs font-bold text-gray-500 flex items-center justify-center gap-1.5">
+                        <i class="ph-fill ph-file-text text-base"></i> บิลรับยาเข้า
+                    </button>
+                </div>
+
+                <!-- ค้นหาช่วงวันที่ย้อนหลัง -->
+                <div class="bg-indigo-50/60 border border-indigo-100 rounded-2xl p-2.5 space-y-2">
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] font-bold text-indigo-900 mb-0.5">ตั้งแต่วันที่</label>
+                            <input type="date" id="repDateStart" class="w-full px-2.5 py-1.5 bg-white border border-gray-200 rounded-xl text-xs outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-indigo-900 mb-0.5">ถึงวันที่</label>
+                            <input type="date" id="repDateEnd" class="w-full px-2.5 py-1.5 bg-white border border-gray-200 rounded-xl text-xs outline-none">
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" id="btnFetchRepDate" onclick="fetchHistoryByDateRange()" class="flex-1 py-1.5 rounded-full bg-indigo-600 text-white text-xs font-bold shadow-sm">ดึงข้อมูลตามวันที่</button>
+                        <button type="button" id="btnResetRepDate" onclick="resetHistoryDateFilter()" class="hidden px-3.5 py-1.5 rounded-full bg-white text-gray-600 border border-gray-200 text-xs font-bold">ดูล่าสุด</button>
+                    </div>
+                </div>
+
+                <!-- ช่องค้นหาในรายงาน -->
+                <div class="relative">
+                    <i class="ph ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                    <input type="text" id="repSearchInput" oninput="renderReportsList()" placeholder="ค้นหาเลขบิล, ชื่อยา, CID, Supplier..." class="w-full pl-9 pr-3 py-2 bg-white border border-gray-200 rounded-2xl text-sm outline-none focus:border-indigo-400">
+                </div>
+
+                <!-- สรุปยอดรวมของรายงานที่แสดง -->
+                <div class="grid grid-cols-2 gap-2">
+                    <div class="bg-white/90 rounded-2xl p-2.5 border border-gray-100">
+                        <span class="block text-[10px] text-gray-500" id="repSumCountLabel">จำนวนบิล</span>
+                        <span class="font-extrabold text-indigo-700 text-base" id="repSumCount">0 บิล</span>
+                    </div>
+                    <div class="bg-white/90 rounded-2xl p-2.5 border border-gray-100 text-right">
+                        <span class="block text-[10px] text-gray-500" id="repSumAmountLabel">ยอดรวม</span>
+                        <span class="font-extrabold text-emerald-600 text-base" id="repSumAmount">0.00 ฿</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- รายการบิล -->
+            <div id="repListContainer" class="space-y-2.5"></div>
+        </section>
+
+    </main>
+
+    <!-- ==========================================
+         FLOATING 3D GLASS BOTTOM DOCK (4 เมนูหลัก)
+    =========================================== -->
+    <nav class="fixed bottom-3 left-1/2 -translate-x-1/2 z-40 w-[95%] max-w-md">
+        <div class="dock-glass rounded-[1.75rem] px-2 py-1.5 grid grid-cols-4 gap-1">
+            <button type="button" id="dock-pos" onclick="switchMainTab('pos')" class="relative flex flex-col items-center py-1 rounded-2xl bg-sky-100/90 border border-sky-200/80">
+                <div class="dock-icon w-9 h-9 rounded-xl flex items-center justify-center text-white bg-gradient-to-br from-sky-400 via-blue-500 to-indigo-600 -translate-y-1 ring-2 ring-white">
+                    <i class="ph-fill ph-hand-coins text-lg"></i>
+                </div>
+                <span class="text-[10px] font-bold text-blue-800 mt-0.5">จ่ายยา</span>
+                <span class="dock-active-dot absolute -bottom-0.5"></span>
+            </button>
+
+            <button type="button" id="dock-stockin" onclick="switchMainTab('stockin')" class="relative flex flex-col items-center py-1 rounded-2xl">
+                <div class="dock-icon w-9 h-9 rounded-xl flex items-center justify-center text-white bg-gradient-to-br from-yellow-400 to-amber-600">
+                    <i class="ph-fill ph-download-simple text-lg"></i>
+                </div>
+                <span class="text-[10px] font-semibold text-gray-600 mt-0.5">รับยาเข้า</span>
+            </button>
+
+            <button type="button" id="dock-inventory" onclick="switchMainTab('inventory')" class="relative flex flex-col items-center py-1 rounded-2xl">
+                <div class="dock-icon w-9 h-9 rounded-xl flex items-center justify-center text-white bg-gradient-to-br from-amber-400 to-orange-500">
+                    <i class="ph-fill ph-warehouse text-lg"></i>
+                </div>
+                <span class="text-[10px] font-semibold text-gray-600 mt-0.5">สต็อกยา</span>
+            </button>
+
+            <button type="button" id="dock-reports" onclick="switchMainTab('reports')" class="relative flex flex-col items-center py-1 rounded-2xl">
+                <div class="dock-icon w-9 h-9 rounded-xl flex items-center justify-center text-white bg-gradient-to-br from-indigo-400 to-purple-600">
+                    <i class="ph-fill ph-receipt text-lg"></i>
+                </div>
+                <span class="text-[10px] font-semibold text-gray-600 mt-0.5">รายงาน</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ==========================================
+         DRAWER: ตะกร้าจ่ายยา & ชำระเงิน (POS Cart)
+    =========================================== -->
+    <div id="modal-cart" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden items-end justify-center z-[85]">
+        <div class="bg-white rounded-t-[2rem] w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+            <div id="cartDrawerHeader" class="px-5 py-3.5 bg-sky-50 border-b border-sky-100 flex items-center justify-between flex-shrink-0">
+                <h3 class="font-bold text-sky-900 flex items-center gap-1.5 text-base">
+                    <i class="ph-fill ph-shopping-cart text-sky-500 text-xl"></i> ตะกร้าจ่ายยา (<span id="outCartCount">0</span>)
+                </h3>
+                <button type="button" onclick="closeCartDrawer()" class="w-8 h-8 rounded-full bg-white text-gray-600 flex items-center justify-center shadow-sm">
+                    <i class="ph ph-x font-bold"></i>
+                </button>
+            </div>
+
+            <div id="outCartContainer" class="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-2.5 bg-gray-50/50"></div>
+
+            <div class="p-4 bg-white border-t border-gray-200 space-y-3 flex-shrink-0">
+                <!-- สรุปขายยาปกติ -->
+                <div id="summaryNormalBox" class="space-y-2.5">
+                    <div class="flex justify-between items-baseline">
+                        <span class="text-sm font-bold text-gray-600">ยอดรวมชำระ</span>
+                        <span class="text-2xl font-extrabold text-sky-600"><span id="outNormalTotal">0.00</span> <span class="text-xs text-gray-400">บาท</span></span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5 items-center bg-sky-50/70 p-3 rounded-2xl border border-sky-100">
+                        <div>
+                            <label class="block text-[11px] font-bold text-gray-600 mb-0.5">รับเงินมา (฿)</label>
+                            <input type="number" id="outCashReceived" min="0" step="0.01" placeholder="0.00" oninput="calculateOutSummary()" class="w-full px-3 py-2 bg-white border border-sky-200 rounded-xl font-bold text-gray-800 outline-none">
+                        </div>
+                        <div class="text-right">
+                            <span class="block text-[11px] font-bold text-gray-500">เงินทอน</span>
+                            <span id="outChangeText" class="text-xl font-extrabold text-emerald-600">0.00 ฿</span>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-4 gap-1.5">
+                        <button type="button" onclick="setQuickCash('exact')" class="py-1.5 bg-sky-100 text-sky-800 rounded-xl text-xs font-bold">พอดี</button>
+                        <button type="button" onclick="setQuickCash(100)" class="py-1.5 bg-gray-100 text-gray-700 rounded-xl text-xs font-bold">100</button>
+                        <button type="button" onclick="setQuickCash(500)" class="py-1.5 bg-gray-100 text-gray-700 rounded-xl text-xs font-bold">500</button>
+                        <button type="button" onclick="setQuickCash(1000)" class="py-1.5 bg-gray-100 text-gray-700 rounded-xl text-xs font-bold">1,000</button>
+                    </div>
+                </div>
+
+                <!-- สรุป สปสช. -->
+                <div id="summaryNhsoBox" class="hidden space-y-2.5">
+                    <div class="flex items-center justify-between bg-orange-50 border border-orange-200 px-3 py-2 rounded-xl">
+                        <span class="text-xs font-bold text-orange-800">วงเงิน สปสช.:</span>
+                        <div class="flex items-center gap-1.5">
+                            <input type="number" id="outNhsoLimitInput" value="150" min="1" oninput="calculateOutSummary()" class="w-16 px-2 py-1 bg-white border border-orange-200 rounded-lg text-xs font-bold text-center text-orange-700">
+                            <span class="text-xs font-bold text-orange-600">฿</span>
+                            <button type="button" id="btnSaveNhsoLimit" onclick="saveNewNhsoLimit()" class="px-2.5 py-1 bg-orange-500 text-white rounded-lg text-[11px] font-bold">บันทึก</button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div class="bg-gray-50 p-2.5 rounded-xl border border-gray-200">
+                            <span class="block text-[10px] text-gray-500">รวมต้นทุนจริง</span>
+                            <span id="outNhsoTotalCost" class="text-base font-bold text-gray-800">0.00 ฿</span>
+                        </div>
+                        <div class="bg-orange-50 p-2.5 rounded-xl border border-orange-200 text-right">
+                            <span class="block text-[10px] text-orange-800">รวมราคาขายปกติ</span>
+                            <span id="outNhsoTotalSell" class="text-base font-bold text-orange-700">0.00 ฿</span>
+                        </div>
+                    </div>
+                    <div id="nhsoOverLimitWarning" class="hidden bg-red-50 border border-red-200 text-red-600 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-2">
+                        <i class="ph-fill ph-warning-octagon text-base flex-shrink-0"></i>
+                        <span id="nhsoOverLimitText">เกินวงเงิน สปสช.</span>
+                    </div>
+                </div>
+
+                <button type="button" id="btnSaveStockOut" onclick="submitStockOut()" disabled class="w-full py-3.5 bg-gradient-to-b from-sky-400 to-blue-600 text-white rounded-full font-bold shadow-lg shadow-sky-500/30 disabled:opacity-45">
+                    ยืนยันบันทึกการจ่ายยา
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         MODAL: กล้องสแกนบาร์โค้ด (HTML5 QR / Barcode)
+    =========================================== -->
+    <div id="modal-scanner" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm hidden flex-col items-center justify-center z-[140] px-4">
+        <div class="bg-white rounded-[2rem] w-full max-w-md overflow-hidden shadow-2xl flex flex-col">
+            <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i class="ph-bold ph-barcode text-sky-400 text-xl"></i>
+                    <span id="scannerTitle" class="font-bold text-sm">สแกนบาร์โค้ด</span>
+                </div>
+                <button type="button" onclick="closeBarcodeScanner()" class="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center text-white">
+                    <i class="ph ph-x font-bold"></i>
+                </button>
+            </div>
+
+            <div class="p-4 bg-slate-900 space-y-3">
+                <div id="qrReader" class="w-full rounded-2xl overflow-hidden bg-black min-h-[260px]"></div>
+                <p id="scannerStatusText" class="text-center text-xs text-sky-200 font-medium">นำบาร์โค้ดมาวางในกรอบสี่เหลี่ยม</p>
+            </div>
+
+            <div class="p-4 bg-white flex items-center justify-between gap-2">
+                <label id="scannerContinuousWrap" class="hidden flex items-center gap-2 text-xs font-bold text-gray-700 cursor-pointer">
+                    <input type="checkbox" id="chkContinuousScan" class="w-4 h-4 accent-sky-600 rounded">
+                    <span>สแกนต่อเนื่อง (ไม่ปิดกล้อง)</span>
+                </label>
+                <button type="button" onclick="closeBarcodeScanner()" class="ml-auto px-5 py-2 rounded-full bg-gray-100 text-gray-700 text-xs font-bold">ปิดกล้อง</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         MODAL: รายละเอียดยา แก้รูป & แก้บาร์โค้ด + ล็อต
+    =========================================== -->
+    <div id="modal-lot-detail" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden items-end sm:items-center justify-center z-[115] sm:px-4">
+        <div class="bg-white rounded-t-[2rem] sm:rounded-[2rem] w-full max-w-2xl max-h-[90vh] shadow-2xl overflow-hidden flex flex-col">
+            <div class="px-5 py-3.5 bg-indigo-50 border-b border-indigo-100 flex justify-between items-center flex-shrink-0">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center flex-shrink-0">
+                        <i class="ph-fill ph-pill text-base"></i>
+                    </div>
+                    <h3 id="lotDetailTitle" class="font-bold text-indigo-950 text-base truncate">รายละเอียดรายการยา</h3>
+                </div>
+                <button type="button" onclick="closeLotDetailModal()" class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center flex-shrink-0">
+                    <i class="ph ph-x font-bold"></i>
+                </button>
+            </div>
+            <div id="lotDetailBody" class="p-4 overflow-y-auto custom-scrollbar space-y-3.5 bg-gray-50/60"></div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         MODAL: ใบเสร็จรับเงิน / พิมพ์ซ้ำ
+    =========================================== -->
+    <div id="modal-receipt" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden items-center justify-center z-[120] px-3 py-4">
+        <div class="bg-white rounded-[2rem] w-full max-w-md max-h-[92vh] shadow-2xl overflow-hidden flex flex-col">
+            <div class="px-4 py-3 bg-gray-50 border-b border-gray-200 flex items-center justify-between gap-2">
+                <h3 class="font-bold text-gray-800 text-sm flex items-center gap-1.5">
+                    <i class="ph-fill ph-receipt text-indigo-600 text-lg"></i> ใบเสร็จรับเงิน
+                </h3>
+                <select id="receiptPaperSelect" onchange="changeReceiptPaperSize(this.value)" class="px-3 py-1 bg-white border border-gray-300 rounded-full text-xs font-bold text-gray-700 outline-none">
+                    <option value="58mm">สลิป 58mm</option>
+                    <option value="80mm">สลิป 80mm</option>
+                    <option value="A5">A5</option>
+                    <option value="A4">A4</option>
+                </select>
+            </div>
+
+            <div class="flex-1 overflow-y-auto custom-scrollbar p-4 bg-gray-100 flex justify-center">
+                <div id="receiptPrintArea" class="bg-white shadow-md border border-gray-200 p-4 text-gray-800" style="width: 80mm;"></div>
+            </div>
+
+            <div class="px-4 py-3.5 bg-white border-t border-gray-200 flex justify-end gap-2">
+                <button type="button" onclick="closeReceiptModal()" class="px-5 py-2 bg-gray-100 text-gray-700 rounded-full text-xs font-bold">ปิด</button>
+                <button type="button" onclick="printReceipt()" class="px-6 py-2 bg-gradient-to-r from-indigo-500 to-blue-600 text-white rounded-full text-xs font-bold shadow-md flex items-center gap-1.5">
+                    <i class="ph-bold ph-printer text-base"></i> พิมพ์ใบเสร็จ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         MODAL: รายละเอียดบิลรับยาเข้า (รายงาน)
+    =========================================== -->
+    <div id="modal-bill-detail" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden items-end sm:items-center justify-center z-[118] sm:px-4">
+        <div class="bg-white rounded-t-[2rem] sm:rounded-[2rem] w-full max-w-2xl max-h-[90vh] shadow-2xl overflow-hidden flex flex-col">
+            <div class="px-5 py-3.5 bg-indigo-50 border-b border-indigo-100 flex justify-between items-center">
+                <div class="min-w-0">
+                    <h3 id="billDetailTitle" class="font-bold text-indigo-950 text-sm truncate">รายละเอียดใบรับยาเข้า</h3>
+                    <p id="billDetailSub" class="text-[11px] text-indigo-600 truncate"></p>
+                </div>
+                <button type="button" onclick="closeBillDetailModal()" class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center flex-shrink-0">
+                    <i class="ph ph-x font-bold"></i>
+                </button>
+            </div>
+            <div id="billDetailMeta" class="px-4 py-3 bg-gray-50 border-b border-gray-200 grid grid-cols-2 gap-2 text-xs"></div>
+            <div id="billDetailItemsBody" class="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-2.5 bg-white"></div>
+            <div class="px-4 py-3 bg-white border-t border-gray-200 flex justify-end gap-2">
+                <button type="button" onclick="closeBillDetailModal()" class="px-5 py-2 bg-gray-100 text-gray-700 rounded-full text-xs font-bold">ปิด</button>
+                <button type="button" id="btnPrintStockInBill" class="px-5 py-2 bg-gradient-to-r from-indigo-500 to-blue-600 text-white rounded-full text-xs font-bold shadow-md flex items-center gap-1.5">
+                    <i class="ph-bold ph-printer text-base"></i> พิมพ์ใบรับเข้า (A4)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         MODAL: กรอกเลขบัตรประชาชน สปสช.
+    =========================================== -->
+    <div id="nhsoCidModal" class="fixed inset-0 bg-slate-900/45 backdrop-blur-sm hidden items-center justify-center z-[125] px-4">
+        <div class="bg-white rounded-[2rem] p-6 max-w-sm w-full shadow-2xl border-2 border-orange-100">
+            <div class="text-center mb-4">
+                <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-orange-400 to-amber-500 text-white flex items-center justify-center shadow-lg mb-3">
+                    <i class="ph-fill ph-identification-card text-3xl"></i>
+                </div>
+                <h3 class="text-lg font-bold text-gray-900">ระบุเลขบัตรประชาชน (สปสช.)</h3>
+                <p class="text-xs text-gray-500 mt-1">กรุณากรอกเลขประจำตัวประชาชน 13 หลัก</p>
+            </div>
+            <div class="mb-4">
+                <input type="tel" id="nhsoCidInput" maxlength="13" oninput="this.value=this.value.replace(/\D/g,''); document.getElementById('nhsoCidError').classList.add('hidden');" onkeydown="if(event.key==='Enter') confirmNhsoCid();" placeholder="X-XXXX-XXXXX-XX-X" class="w-full text-center tracking-[0.15em] px-4 py-3 rounded-2xl border-2 border-orange-200 focus:border-orange-400 outline-none text-lg font-mono font-bold">
+                <p id="nhsoCidError" class="hidden text-xs text-red-500 font-medium text-center mt-2">กรุณากรอกตัวเลขให้ครบ 13 หลัก</p>
+            </div>
+            <div class="flex gap-2.5">
+                <button type="button" onclick="cancelNhsoCid()" class="flex-1 py-2.5 rounded-full bg-gray-100 text-gray-700 text-sm font-bold">ยกเลิก</button>
+                <button type="button" onclick="confirmNhsoCid()" class="flex-1 py-2.5 rounded-full bg-gradient-to-r from-orange-400 to-amber-500 text-white text-sm font-bold shadow-md">ตกลง</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         MODAL: ตั้งค่าร้าน & ลิงก์เชื่อมต่อ Apps Script
+    =========================================== -->
+    <div id="modal-settings" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden items-end sm:items-center justify-center z-[130] sm:px-4">
+        <div class="bg-white rounded-t-[2rem] sm:rounded-[2rem] w-full max-w-md max-h-[90vh] shadow-2xl overflow-hidden flex flex-col">
+            <div class="px-5 py-3.5 bg-gray-50 border-b border-gray-200 flex justify-between items-center">
+                <h3 class="font-bold text-gray-800 text-base flex items-center gap-1.5">
+                    <i class="ph-fill ph-gear text-indigo-600 text-xl"></i> ตั้งค่าร้าน & การเชื่อมต่อ
+                </h3>
+                <button type="button" onclick="closeSettingsModal()" class="w-8 h-8 rounded-full bg-gray-200/70 text-gray-600 flex items-center justify-center">
+                    <i class="ph ph-x font-bold"></i>
+                </button>
+            </div>
+
+            <div class="p-5 overflow-y-auto custom-scrollbar space-y-3.5 text-xs">
+                <div>
+                    <label class="block font-bold text-indigo-900 mb-1">URL Google Apps Script Web App (/exec) *</label>
+                    <input type="url" id="setApiUrl" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2.5 bg-indigo-50/50 border border-indigo-200 rounded-xl font-mono text-xs outline-none focus:border-indigo-500">
+                    <p class="text-[10px] text-gray-400 mt-1">ต้อง Deploy เป็นสิทธิ์ "ทุกคน (Anyone)"</p>
+                </div>
+
+                <hr class="border-gray-100">
+
+                <div>
+                    <label class="block font-bold text-gray-700 mb-1">ชื่อร้าน / ชื่อคลินิก</label>
+                    <input type="text" id="setShopName" placeholder="เช่น คลินิกเวชกรรม..." class="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-bold outline-none focus:bg-white focus:border-indigo-400">
+                </div>
+                <div>
+                    <label class="block font-bold text-gray-700 mb-1">เบอร์โทรศัพท์</label>
+                    <input type="tel" id="setShopPhone" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:bg-white">
+                </div>
+                <div>
+                    <label class="block font-bold text-gray-700 mb-1">ที่อยู่ร้าน (แสดงบนใบเสร็จและใบรับเข้า)</label>
+                    <textarea id="setShopAddress" rows="2" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:bg-white resize-none"></textarea>
+                </div>
+                <div>
+                    <label class="block font-bold text-gray-700 mb-1">ข้อความท้ายใบเสร็จ</label>
+                    <input type="text" id="setShopFooter" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl outline-none focus:bg-white">
+                </div>
+            </div>
+
+            <div class="p-4 bg-white border-t border-gray-200 flex justify-end gap-2">
+                <button type="button" onclick="closeSettingsModal()" class="px-5 py-2.5 bg-gray-100 text-gray-700 rounded-full text-xs font-bold">ยกเลิก</button>
+                <button type="button" id="btnSaveAppSettings" onclick="saveAppSettings()" class="px-6 py-2.5 bg-gradient-to-r from-indigo-500 to-blue-600 text-white rounded-full text-xs font-bold shadow-md">บันทึกการตั้งค่า</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         MODAL: MODERN ALERT & CONFIRM (เหมือนเว็บหลัก)
+    =========================================== -->
+    <div id="customAlertModal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm hidden items-center justify-center z-[180] px-4 opacity-0 transition-opacity duration-300">
+        <div id="customAlertBox" class="bg-white/95 backdrop-blur-xl rounded-[2rem] p-6 max-w-sm w-full shadow-2xl border border-white transform scale-95 transition-transform duration-300 text-center">
+            <div id="alertIconWrap" class="mx-auto w-16 h-16 rounded-2xl flex items-center justify-center mb-4 shadow-lg">
+                <i id="alertIcon" class="text-3xl text-white"></i>
+            </div>
+            <h3 id="alertTitle" class="text-lg font-bold text-gray-900 mb-1"></h3>
+            <p id="alertSubtitle" class="text-xs text-gray-500 mb-4 whitespace-pre-line"></p>
+            <ul id="alertList" class="hidden text-left bg-red-50/80 border border-red-100 rounded-2xl p-3 mb-4 space-y-1 text-xs text-red-700 font-medium"></ul>
+            <div id="alertButtons" class="flex gap-2.5"></div>
+        </div>
+    </div>
+
+    <!-- Datalist -->
+    <datalist id="drugListOptions"></datalist>
+    <datalist id="drugCategoryOptions">
+        <option value="ยาแก้ปวด / ลดไข้">
+        <option value="ยาปฏิชีวนะ / ฆ่าเชื้อ">
+        <option value="ยาแก้แพ้ / ลดน้ำมูก">
+        <option value="ยาแก้ไอ / ขับเสมหะ">
+        <option value="ยาโรคกระเพาะ / ทางเดินอาหาร">
+        <option value="ยาใช้ภายนอก / ยาทา">
+        <option value="วิตามิน / อาหารเสริม">
+        <option value="เวชภัณฑ์ / อุปกรณ์ทำแผล">
+        <option value="ทั่วไป">
+    </datalist>
+
+    <script>
+        // ==========================================================
+        // ตั้งค่า URL ของ Google Apps Script (/exec) ตรงนี้ได้เลย
+        // ==========================================================
+        const DEFAULT_API_URL = ""; // <-- วางลิงก์ https://script.google.com/macros/s/.../exec ตรงนี้ (หรือไปกรอกในหน้าตั้งค่า ⚙️)
+
+        const LS_API_KEY = "CLINIC_MOBILE_API_URL";
+        const LS_SHOP_KEY = "CLINIC_MOBILE_SHOP_NAME";
+        const STOCK_IN_DRAFT_KEY = "CLINIC_MOBILE_STOCKIN_DRAFT_V1";
+
+        // Global State
+        let currentMainTab = 'pos';
+        let pharmacyDashData = null;
+        let customHistoryData = null;
+        let availableStockLots = [];
+        let masterDrugsCache = [];
+
+        let outCart = [];
+        let currentDispenseMode = 'normal';
+        let isSubmittingStockOut = false;
+
+        let stagedItems = [];
+        let editingStagedId = null;
+        let isSubmittingStockIn = false;
+        let isRestoringStockInDraft = false;
+        let stockInDraftTimer = null;
+
+        let currentInvFilter = 'all';
+        let currentDetailDrug = null;
+        let pendingDetailMainPhotoBase64 = "";
+
+        let currentReportTab = 'receipts';
+        let groupedStockInBills = [];
+        let groupedReceiptsList = [];
+
+        let receiptConfig = {
+            clinicName: "ClinicCare+ คลินิกเวชกรรม",
+            clinicAddress: "ระบุที่อยู่คลินิกของคุณ (กดปุ่มตั้งค่าเพื่อแก้ไข)",
+            clinicPhone: "080-123-4567",
+            paperSize: "80mm",
+            footerText: "ขอขอบคุณที่ใช้บริการ หายไวๆ นะคะ"
+        };
+        let lastReceiptData = null;
+
+        let focusTargetAfterAlert = null;
+        let confirmCallbackFn = null;
+
+        // =====================================
+        // 1. API CLIENT (เชื่อมต่อ GAS ผ่าน Fetch)
+        // =====================================
+        function getApiUrl() {
+            return (localStorage.getItem(LS_API_KEY) || DEFAULT_API_URL || "").trim();
+        }
+
+        async function apiGet(apiName, params = {}) {
+            const base = getApiUrl();
+            if (!base) throw new Error("ยังไม่ได้ตั้งค่าลิงก์ Google Apps Script (กดไอคอนฟันเฟืองมุมขวาบน)");
+            const qs = new URLSearchParams({ api: apiName, ...params }).toString();
+            const sep = base.includes('?') ? '&' : '?';
+            const res = await fetch(`${base}${sep}${qs}`, { method: 'GET', redirect: 'follow' });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return await res.json();
+        }
+
+        async function apiPost(apiAction, payload = {}) {
+            const base = getApiUrl();
+            if (!base) throw new Error("ยังไม่ได้ตั้งค่าลิงก์ Google Apps Script");
+            // ใช้ text/plain เพื่อหลีกเลี่ยง CORS Preflight บน Google Apps Script
+            const res = await fetch(base, {
+                method: 'POST',
+                redirect: 'follow',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ apiAction: apiAction, payload: payload })
+            });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            return await res.json();
+        }
+
+        // =====================================
+        // 2. 3D PASTEL LOADING & MODERN ALERTS
+        // =====================================
+        let loaderInterval = null;
+        let loaderProgress = 12;
+
+        function showPageLoader(subText = "กำลังโหลดข้อมูลระบบ...") {
+            const overlay = document.getElementById('pageLoadingOverlay');
+            const bar = document.getElementById('loadingBarFill');
+            const pctText = document.getElementById('loadingPercentText');
+            const sub = document.getElementById('loadingSubText');
+            if (!overlay) return;
+
+            if (sub) sub.innerText = subText;
+            loaderProgress = 15;
+            bar.style.width = loaderProgress + '%';
+            pctText.innerText = loaderProgress + '%';
+
+            overlay.classList.remove('hidden', 'opacity-0', 'pointer-events-none');
+            overlay.classList.add('flex', 'opacity-100');
+
+            clearInterval(loaderInterval);
+            loaderInterval = setInterval(() => {
+                if (loaderProgress < 60) loaderProgress += Math.floor(Math.random() * 8) + 4;
+                else if (loaderProgress < 90) loaderProgress += Math.floor(Math.random() * 3) + 1;
+                if (loaderProgress > 90) loaderProgress = 90;
+                bar.style.width = loaderProgress + '%';
+                pctText.innerText = loaderProgress + '%';
+            }, 180);
+        }
+
+        function hidePageLoader() {
+            const overlay = document.getElementById('pageLoadingOverlay');
+            const bar = document.getElementById('loadingBarFill');
+            const pctText = document.getElementById('loadingPercentText');
+            if (!overlay) return;
+
+            clearInterval(loaderInterval);
+            bar.style.width = '100%';
+            pctText.innerText = '100%';
+            setTimeout(() => {
+                overlay.classList.add('opacity-0', 'pointer-events-none');
+                setTimeout(() => {
+                    overlay.classList.add('hidden');
+                    overlay.classList.remove('flex');
+                }, 400);
+            }, 250);
+        }
+
+        let toastTimer = null;
+        function showQuickToast(msg) {
+            const el = document.getElementById('quickToast');
+            document.getElementById('quickToastText').innerText = msg;
+            el.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add('hidden'), 2200);
+        }
+
+        function showModernAlert(title, subtitle = '', type = 'warning', missingList = [], focusElementId = null) {
+            const modal = document.getElementById('customAlertModal');
+            const box = document.getElementById('customAlertBox');
+            const iconWrap = document.getElementById('alertIconWrap');
+            const icon = document.getElementById('alertIcon');
+            const listEl = document.getElementById('alertList');
+
+            document.getElementById('alertTitle').innerText = title;
+            document.getElementById('alertSubtitle').innerText = subtitle;
+            focusTargetAfterAlert = focusElementId;
+
+            if (type === 'success') {
+                iconWrap.className = "mx-auto w-16 h-16 rounded-2xl flex items-center justify-center mb-4 shadow-lg bg-gradient-to-br from-emerald-400 to-green-500";
+                icon.className = "ph-bold ph-check text-3xl text-white";
+            } else if (type === 'error') {
+                iconWrap.className = "mx-auto w-16 h-16 rounded-2xl flex items-center justify-center mb-4 shadow-lg bg-gradient-to-br from-rose-400 to-red-500";
+                icon.className = "ph-bold ph-x text-3xl text-white";
+            } else {
+                iconWrap.className = "mx-auto w-16 h-16 rounded-2xl flex items-center justify-center mb-4 shadow-lg bg-gradient-to-br from-amber-400 to-orange-500";
+                icon.className = "ph-bold ph-warning text-3xl text-white";
+            }
+
+            if (missingList.length > 0) {
+                listEl.innerHTML = missingList.map(i => `<li>• ${i}</li>`).join('');
+                listEl.classList.remove('hidden');
+            } else {
+                listEl.classList.add('hidden');
+            }
+
+            document.getElementById('alertButtons').innerHTML = `
+                <button type="button" onclick="closeModernAlert()" class="w-full py-3 rounded-full text-sm font-bold text-white bg-gradient-to-r from-indigo-500 to-blue-600 shadow-md">ตกลง</button>
+            `;
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                box.classList.remove('scale-95');
+                box.classList.add('scale-100');
+            }, 10);
+        }
+
+        function showModernConfirm(title, subtitle, onConfirm) {
+            confirmCallbackFn = onConfirm;
+            showModernAlert(title, subtitle, 'warning', []);
+            document.getElementById('alertButtons').innerHTML = `
+                <button type="button" onclick="closeModernAlert()" class="flex-1 py-3 rounded-full text-sm font-bold text-gray-700 bg-gray-100">ยกเลิก</button>
+                <button type="button" onclick="handleModernConfirmYes()" class="flex-1 py-3 rounded-full text-sm font-bold text-white bg-gradient-to-r from-orange-500 to-red-500 shadow-md">ยืนยัน</button>
+            `;
+        }
+
+        function handleModernConfirmYes() {
+            const fn = confirmCallbackFn;
+            confirmCallbackFn = null;
+            closeModernAlert();
+            if (typeof fn === 'function') fn();
+        }
+
+        function closeModernAlert() {
+            const modal = document.getElementById('customAlertModal');
+            const box = document.getElementById('customAlertBox');
+            modal.classList.add('opacity-0');
+            box.classList.remove('scale-100');
+            box.classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                if (focusTargetAfterAlert) {
+                    const el = document.getElementById(focusTargetAfterAlert);
+                    if (el) el.focus();
+                    focusTargetAfterAlert = null;
+                }
+            }, 220);
+        }
+
+        // =====================================
+        // 3. การเริ่มต้นระบบ & สลับแท็บ 4 เมนู
+        // =====================================
+        function applyShopNameUI(name) {
+            const display = (name || localStorage.getItem(LS_SHOP_KEY) || "ClinicCare+ คลินิกเวชกรรม").trim();
+            document.getElementById('headerShopName').innerText = display;
+            document.getElementById('pageTitle').innerText = display + " | คลังยามือถือ";
+        }
+
+        async function bootMobileApp(forceRefresh = false) {
+            applyShopNameUI();
+            if (!getApiUrl()) {
+                hidePageLoader();
+                openSettingsModal();
+                showModernAlert("เชื่อมต่อครั้งแรก", "กรุณาวาง URL ของ Google Apps Script (/exec) แล้วกดบันทึกเพื่อเริ่มใช้งานครับ", "warning");
+                return;
+            }
+
+            showPageLoader(forceRefresh ? 'กำลังรีเฟรชข้อมูลล่าสุด...' : 'กำลังโหลดข้อมูลคลังยา...');
+            try {
+                const res = await apiGet('boot', { force: forceRefresh ? '1' : '0' });
+                if (!res || !res.success) throw new Error(res ? res.message : "โหลดข้อมูลไม่สำเร็จ");
+
+                pharmacyDashData = res.dashboard;
+                masterDrugsCache = res.masterDrugs || [];
+
+                if (res.stockOut && res.stockOut.success) {
+                    document.getElementById('outDocRef').value = res.stockOut.nextDocRef || '';
+                    document.getElementById('outDocRefText').innerText = res.stockOut.nextDocRef || 'OUT-AUTO';
+                    document.getElementById('outNhsoLimitInput').value = res.stockOut.nhsoLimit || 150;
+                    availableStockLots = res.stockOut.availableStock || [];
+                    if (res.stockOut.receiptSettings) receiptConfig = res.stockOut.receiptSettings;
+                }
+
+                const localShop = localStorage.getItem(LS_SHOP_KEY);
+                const shopName = localShop || res.shopName || receiptConfig.clinicName;
+                receiptConfig.clinicName = shopName;
+                applyShopNameUI(shopName);
+
+                // เติม Datalist สำหรับหน้ารับเข้า
+                const dl = document.getElementById('drugListOptions');
+                if (dl) {
+                    dl.innerHTML = masterDrugsCache.map(d =>
+                        `<option value="${d.drugName}">${d.drugId} | ${d.category} (${d.unit})</option>`
+                    ).join('');
+                }
+
+                buildGroupedBillsAndReceipts();
+                renderOutProductGrid();
+                renderOutCart();
+                renderInventoryList();
+                renderReportsList();
+
+                // เตรียมวันที่หน้ารับเข้า
+                if (!document.getElementById('docDate').value) {
+                    document.getElementById('docDate').valueAsDate = new Date();
+                }
+                if (!document.getElementById('docRef').value) {
+                    fetchNextDocRef();
+                }
+
+                hidePageLoader();
+            } catch (err) {
+                hidePageLoader();
+                showModernAlert("เชื่อมต่อระบบไม่สำเร็จ", err.message + "\n\nตรวจสอบว่าตั้งค่า URL ถูกต้อง และ Deploy สิทธิ์เป็น 'ทุกคน (Anyone)' แล้ว", "error");
+            }
+        }
+
+        function switchMainTab(tab) {
+            currentMainTab = tab;
+            const tabs = ['pos', 'stockin', 'inventory', 'reports'];
+            tabs.forEach(t => {
+                document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+
+                // Top Tabs
+                const topBtn = document.getElementById(`topTab-${t}`);
+                if (topBtn) {
+                    topBtn.className = t === tab
+                        ? "py-2 px-1 rounded-2xl text-xs font-bold flex items-center justify-center gap-1 bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-md shadow-sky-500/25 transition-all"
+                        : "py-2 px-1 rounded-2xl text-xs font-bold flex items-center justify-center gap-1 bg-white/80 text-gray-600 border border-gray-200/70 transition-all";
+                }
+
+                // Bottom Dock
+                const dockBtn = document.getElementById(`dock-${t}`);
+                if (dockBtn) {
+                    const iconBox = dockBtn.querySelector('.dock-icon');
+                    const label = dockBtn.querySelector('span');
+                    let dot = dockBtn.querySelector('.dock-active-dot');
+                    if (t === tab) {
+                        dockBtn.className = "relative flex flex-col items-center py-1 rounded-2xl bg-sky-100/90 border border-sky-200/80";
+                        if (iconBox) iconBox.classList.add('-translate-y-1', 'ring-2', 'ring-white');
+                        if (label) label.className = "text-[10px] font-bold text-blue-800 mt-0.5";
+                        if (!dot) {
+                            dot = document.createElement('span');
+                            dot.className = "dock-active-dot absolute -bottom-0.5";
+                            dockBtn.appendChild(dot);
+                        }
+                    } else {
+                        dockBtn.className = "relative flex flex-col items-center py-1 rounded-2xl";
+                        if (iconBox) iconBox.classList.remove('-translate-y-1', 'ring-2', 'ring-white');
+                        if (label) label.className = "text-[10px] font-semibold text-gray-600 mt-0.5";
+                        if (dot) dot.remove();
+                    }
+                }
+            });
+
+            // แสดงแถบตะกร้าเฉพาะหน้าจ่ายยาเมื่อมีของในตะกร้า
+            updatePosFloatingBar();
+
+            if (tab === 'stockin') {
+                if (!document.getElementById('docDate').value) document.getElementById('docDate').valueAsDate = new Date();
+                if (!document.getElementById('docRef').value || document.getElementById('docRef').value === 'กำลังสร้างเลข...') {
+                    fetchNextDocRef();
+                }
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // =====================================
+        // 4. ระบบกล้องสแกนบาร์โค้ด (HTML5-QRCode)
+        // =====================================
+        let html5QrScanner = null;
+        let scannerTargetMode = null;
+        let scannerTargetIdx = null;
+        let lastScanTime = 0;
+
+        function playScanBeep() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(1200, ctx.currentTime);
+                gain.gain.setValueAtTime(0.12, ctx.currentTime);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.12);
+            } catch (e) {}
+        }
+
+        async function openBarcodeScanner(mode, idx = null) {
+            scannerTargetMode = mode;
+            scannerTargetIdx = idx;
+
+            const titles = {
+                'pos': 'สแกนบาร์โค้ดเพื่อจ่ายยา',
+                'stockin': 'สแกนบาร์โค้ดรับยาเข้า',
+                'inventory': 'สแกนบาร์โค้ดค้นหาสต็อก',
+                'edit-main-barcode': 'สแกนแก้ไขบาร์โค้ดหลัก',
+                'edit-lot-barcode': 'สแกนแก้ไขบาร์โค้ดประจำล็อต'
+            };
+            document.getElementById('scannerTitle').innerText = titles[mode] || 'สแกนบาร์โค้ด';
+            document.getElementById('scannerContinuousWrap').classList.toggle('hidden', mode !== 'pos');
+            document.getElementById('scannerStatusText').innerText = 'กำลังเปิดกล้องหลัง...';
+
+            const modal = document.getElementById('modal-scanner');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            try {
+                if (!html5QrScanner) {
+                    html5QrScanner = new Html5Qrcode("qrReader");
+                }
+                const formats = [
+                    Html5QrcodeSupportedFormats.EAN_13,
+                    Html5QrcodeSupportedFormats.EAN_8,
+                    Html5QrcodeSupportedFormats.CODE_128,
+                    Html5QrcodeSupportedFormats.CODE_39,
+                    Html5QrcodeSupportedFormats.UPC_A,
+                    Html5QrcodeSupportedFormats.UPC_E,
+                    Html5QrcodeSupportedFormats.QR_CODE
+                ];
+                await html5QrScanner.start(
+                    { facingMode: "environment" },
+                    { fps: 12, qrbox: { width: 250, height: 140 }, formatsToSupport: formats },
+                    onBarcodeScanned,
+                    () => {}
+                );
+                document.getElementById('scannerStatusText').innerText = 'นำบาร์โค้ดมาวางในกรอบสี่เหลี่ยม';
+            } catch (err) {
+                closeBarcodeScanner();
+                showModernAlert("เปิดกล้องไม่สำเร็จ", "กรุณาอนุญาตการเข้าถึงกล้องบนเบราว์เซอร์ (และต้องเปิดผ่าน HTTPS บน GitHub Pages)", "error");
+            }
+        }
+
+        async function closeBarcodeScanner() {
+            const modal = document.getElementById('modal-scanner');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            if (html5QrScanner) {
+                try {
+                    if (html5QrScanner.isScanning) {
+                        await html5QrScanner.stop();
+                    }
+                } catch (e) {}
+            }
+        }
+
+        function onBarcodeScanned(decodedText) {
+            const now = Date.now();
+            if (now - lastScanTime < 1400) return; // กันสแกนเบิ้ลภายใน 1.4 วินาที
+            lastScanTime = now;
+
+            const code = String(decodedText || '').trim();
+            if (!code) return;
+            playScanBeep();
+
+            if (scannerTargetMode === 'pos') {
+                const continuous = document.getElementById('chkContinuousScan').checked;
+                const matched = addDrugByBarcodeToCart(code);
+                if (!continuous) closeBarcodeScanner();
+                else document.getElementById('scannerStatusText').innerText = matched ? `✓ เพิ่มแล้ว: ${code}` : `ไม่พบบาร์โค้ด: ${code}`;
+                return;
+            }
+
+            closeBarcodeScanner();
+
+            if (scannerTargetMode === 'stockin') {
+                document.getElementById('itemBarcode').value = code;
+                onStockInBarcodeInput();
+                saveStockInDraft();
+                showQuickToast(`สแกนบาร์โค้ดแล้ว: ${code}`);
+            } else if (scannerTargetMode === 'inventory') {
+                document.getElementById('invSearchInput').value = code;
+                renderInventoryList();
+                showQuickToast(`ค้นหาบาร์โค้ด: ${code}`);
+            } else if (scannerTargetMode === 'edit-main-barcode') {
+                const el = document.getElementById('detailMainBarcodeInput');
+                if (el) {
+                    el.value = code;
+                    showQuickToast(`ใส่บาร์โค้ดหลักแล้ว: ${code}`);
+                }
+            } else if (scannerTargetMode === 'edit-lot-barcode' && scannerTargetIdx !== null) {
+                const el = document.getElementById(`lotBarcodeInput-${scannerTargetIdx}`);
+                if (el) {
+                    el.value = code;
+                    showQuickToast(`ใส่บาร์โค้ดล็อตแล้ว: ${code}`);
+                }
+            }
+        }
+
+        // =====================================
+        // 5. เมนู 1: จ่ายยา / ขายยา (POS)
+        // =====================================
+        function setDispenseMode(mode, skipCidPopup = false) {
+            currentDispenseMode = mode;
+            const card = document.getElementById('posModeCard');
+            const btnNormal = document.getElementById('btnModeNormal');
+            const btnNhso = document.getElementById('btnModeNhso');
+            const docBadge = document.getElementById('outDocRefBadge');
+            const cidBadge = document.getElementById('outCidBadge');
+            const barBtn = document.getElementById('posCartBarBtn');
+            const saveBtn = document.getElementById('btnSaveStockOut');
+            const drawerHead = document.getElementById('cartDrawerHeader');
+
+            if (mode === 'normal') {
+                card.className = "glass rounded-3xl p-3 space-y-2.5 border-sky-200/80 transition-colors";
+                btnNormal.className = "flex-1 py-2 rounded-full text-xs font-bold bg-sky-500 text-white shadow-sm flex items-center justify-center gap-1.5 transition-all";
+                btnNhso.className = "flex-1 py-2 rounded-full text-xs font-bold text-gray-500 flex items-center justify-center gap-1.5 transition-all";
+                docBadge.className = "inline-flex items-center gap-1 px-3 py-1 rounded-full bg-sky-100/90 text-sky-800 border border-sky-200 text-xs font-mono font-bold";
+                barBtn.className = "w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-xl shadow-sky-500/35 flex items-center justify-between active:scale-[0.98] transition-transform";
+                saveBtn.className = "w-full py-3.5 bg-gradient-to-b from-sky-400 to-blue-600 text-white rounded-full font-bold shadow-lg shadow-sky-500/30 disabled:opacity-45";
+                drawerHead.className = "px-5 py-3.5 bg-sky-50 border-b border-sky-100 flex items-center justify-between flex-shrink-0";
+                document.getElementById('summaryNormalBox').classList.remove('hidden');
+                document.getElementById('summaryNhsoBox').classList.add('hidden');
+                cidBadge.classList.add('hidden');
+            } else {
+                card.className = "glass rounded-3xl p-3 space-y-2.5 border-orange-300/80 bg-orange-50/60 transition-colors";
+                btnNhso.className = "flex-1 py-2 rounded-full text-xs font-bold bg-orange-500 text-white shadow-sm flex items-center justify-center gap-1.5 transition-all";
+                btnNormal.className = "flex-1 py-2 rounded-full text-xs font-bold text-gray-500 flex items-center justify-center gap-1.5 transition-all";
+                docBadge.className = "inline-flex items-center gap-1 px-3 py-1 rounded-full bg-orange-100 text-orange-800 border border-orange-200 text-xs font-mono font-bold";
+                barBtn.className = "w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-orange-400 to-amber-500 text-white shadow-xl shadow-orange-400/35 flex items-center justify-between active:scale-[0.98] transition-transform";
+                saveBtn.className = "w-full py-3.5 bg-gradient-to-b from-orange-400 to-amber-500 text-white rounded-full font-bold shadow-lg shadow-orange-400/30 disabled:opacity-45";
+                drawerHead.className = "px-5 py-3.5 bg-orange-50 border-b border-orange-100 flex items-center justify-between flex-shrink-0";
+                document.getElementById('summaryNormalBox').classList.add('hidden');
+                document.getElementById('summaryNhsoBox').classList.remove('hidden');
+
+                const currentCid = document.getElementById('outCid').value.trim();
+                if (currentCid.length === 13) cidBadge.classList.remove('hidden');
+                else if (!skipCidPopup) openNhsoCidModal();
+            }
+            calculateOutSummary();
+        }
+
+        function openNhsoCidModal() {
+            const modal = document.getElementById('nhsoCidModal');
+            document.getElementById('nhsoCidInput').value = document.getElementById('outCid').value || '';
+            document.getElementById('nhsoCidError').classList.add('hidden');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => document.getElementById('nhsoCidInput').focus(), 100);
+        }
+
+        function closeNhsoCidModal() {
+            document.getElementById('nhsoCidModal').classList.add('hidden');
+            document.getElementById('nhsoCidModal').classList.remove('flex');
+        }
+
+        function confirmNhsoCid() {
+            const val = document.getElementById('nhsoCidInput').value.trim();
+            if (!/^\d{13}$/.test(val)) {
+                document.getElementById('nhsoCidError').classList.remove('hidden');
+                return;
+            }
+            document.getElementById('outCid').value = val;
+            document.getElementById('outCidBadgeText').innerText = val;
+            document.getElementById('outCidBadge').classList.remove('hidden');
+            closeNhsoCidModal();
+        }
+
+        function cancelNhsoCid() {
+            closeNhsoCidModal();
+            if (document.getElementById('outCid').value.trim().length !== 13) {
+                setDispenseMode('normal', true);
+            }
+        }
+
+        function addDrugByBarcodeToCart(code) {
+            const q = code.toLowerCase();
+            // หาล็อตที่ยังมีของเหลือและตรงบาร์โค้ด (เรียง FEFO อยู่แล้ว)
+            const idx = availableStockLots.findIndex(l => {
+                if (!l.barcode || l.barcode.toLowerCase() !== q) return false;
+                const inCart = outCart.filter(c => c.drugName === l.drugName && c.lotNo === l.lotNo).reduce((s, c) => s + c.qty, 0);
+                return (l.remainingQty - inCart) > 0;
+            });
+
+            if (idx > -1) {
+                addLotToOutCart(idx);
+                showQuickToast(`เพิ่ม ${availableStockLots[idx].drugName} ลงตะกร้าแล้ว`);
+                return true;
+            }
+            document.getElementById('outDrugSearch').value = code;
+            renderOutProductGrid();
+            showModernAlert("ไม่พบรายการยา", `ไม่พบสต็อกยาคงเหลือที่มีบาร์โค้ด "${code}"`, "warning");
+            return false;
+        }
+
+        function handleOutBarcodeEnter(e) {
+            if (e.key !== 'Enter') return;
+            e.preventDefault();
+            const q = document.getElementById('outDrugSearch').value.trim();
+            if (!q) return;
+            if (addDrugByBarcodeToCart(q)) {
+                document.getElementById('outDrugSearch').value = '';
+                renderOutProductGrid();
+            }
+        }
+
+        function renderOutProductGrid() {
+            const grid = document.getElementById('outProductGrid');
+            const q = (document.getElementById('outDrugSearch').value || '').toLowerCase().trim();
+
+            const filtered = availableStockLots.filter(l =>
+                l.drugName.toLowerCase().includes(q) ||
+                l.lotNo.toLowerCase().includes(q) ||
+                (l.barcode && l.barcode.toLowerCase().includes(q))
+            );
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full glass rounded-3xl py-12 text-center text-gray-400 text-sm">ไม่พบรายการยาคงเหลือ</div>`;
+                return;
+            }
+
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            grid.innerHTML = filtered.map(lot => {
+                const origIdx = availableStockLots.indexOf(lot);
+                const inCartQty = outCart.filter(c => c.drugName === lot.drugName && c.lotNo === lot.lotNo).reduce((s, c) => s + c.qty, 0);
+                const remain = lot.remainingQty - inCartQty;
+                const isOut = remain <= 0;
+
+                let expTxt = lot.expDate || '-';
+                let expClass = 'bg-gray-100 text-gray-600';
+                if (lot.expDate && lot.expDate.includes('-')) {
+                    const [ey, em, ed] = lot.expDate.split('-');
+                    expTxt = `${ed}/${em}/${String(parseInt(ey, 10) + 543).slice(-2)}`;
+                    const diffDays = Math.ceil((new Date(lot.expDate) - today) / 86400000);
+                    if (diffDays <= 30) expClass = 'bg-red-100 text-red-600';
+                    else if (diffDays <= 90) expClass = 'bg-orange-100 text-orange-600';
+                }
+
+                const imgHtml = lot.photoUrl
+                    ? `<img src="${lot.photoUrl}" loading="lazy" class="w-full h-24 object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                       <div class="hidden w-full h-24 bg-gradient-to-br from-sky-50 to-indigo-50 items-center justify-center text-sky-400"><i class="ph-fill ph-pill text-3xl"></i></div>`
+                    : `<div class="w-full h-24 bg-gradient-to-br from-sky-50 to-indigo-50 flex items-center justify-center text-sky-400"><i class="ph-fill ph-pill text-3xl"></i></div>`;
+
+                return `
+                    <div ${isOut ? '' : `onclick="addLotToOutCart(${origIdx})"`} class="card-3d bg-white/90 rounded-2xl border ${inCartQty > 0 ? 'border-sky-400 ring-2 ring-sky-200' : 'border-white'} overflow-hidden shadow-sm flex flex-col ${isOut ? 'opacity-50' : 'cursor-pointer'}">
+                        <div class="relative bg-gray-100">
+                            ${imgHtml}
+                            <span class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold shadow-sm ${isOut ? 'bg-red-500 text-white' : 'bg-white/95 text-indigo-700'}">
+                                ${isOut ? 'หมด' : `${remain.toLocaleString()} ${lot.unit}`}
+                            </span>
+                            ${inCartQty > 0 ? `<span class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-sky-500 text-white text-xs font-extrabold flex items-center justify-center shadow">${inCartQty}</span>` : ''}
+                        </div>
+                        <div class="p-2.5 flex-1 flex flex-col justify-between">
+                            <div>
+                                <h5 class="font-bold text-gray-800 text-xs line-clamp-2 leading-snug">${lot.drugName}</h5>
+                                <p class="text-[9px] text-gray-400 font-mono truncate mt-0.5">${lot.lotNo}</p>
+                            </div>
+                            <div class="mt-2 pt-1.5 border-t border-gray-100 flex items-center justify-between gap-1">
+                                <span class="px-1.5 py-0.5 rounded text-[9px] font-bold ${expClass}">Exp ${expTxt}</span>
+                                <span class="font-extrabold text-sky-600 text-sm">${Number(lot.sellingPrice).toFixed(2)}฿</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function addLotToOutCart(origIdx) {
+            const lot = availableStockLots[origIdx];
+            if (!lot) return;
+
+            const existing = outCart.find(c => c.drugName === lot.drugName && c.lotNo === lot.lotNo);
+            const currentQty = existing ? existing.qty : 0;
+            if (currentQty + 1 > lot.remainingQty) {
+                showModernAlert("สต็อกไม่เพียงพอ", `ล็อตนี้คงเหลือสูงสุด ${lot.remainingQty} ${lot.unit}`, "warning");
+                return;
+            }
+            if (existing) existing.qty += 1;
+            else {
+                outCart.push({
+                    id: Date.now().toString() + Math.random().toString(36).slice(2, 6),
+                    drugName: lot.drugName, lotNo: lot.lotNo, unit: lot.unit,
+                    qty: 1, maxQty: lot.remainingQty, unitCost: lot.unitCost, sellingPrice: lot.sellingPrice
+                });
+            }
+            renderOutCart();
+            renderOutProductGrid();
+        }
+
+        function updateOutCartQty(id, delta, exactVal = null) {
+            const item = outCart.find(c => c.id === id);
+            if (!item) return;
+            let newQty = exactVal !== null ? (parseInt(exactVal, 10) || 0) : (item.qty + delta);
+            if (newQty <= 0) { removeOutCartItem(id); return; }
+            if (newQty > item.maxQty) {
+                showModernAlert("เกินยอดคงเหลือ", `ล็อตนี้คงเหลือสูงสุด ${item.maxQty} ${item.unit}`, "warning");
+                newQty = item.maxQty;
+            }
+            item.qty = newQty;
+            renderOutCart();
+            renderOutProductGrid();
+        }
+
+        function removeOutCartItem(id) {
+            outCart = outCart.filter(c => c.id !== id);
+            renderOutCart();
+            renderOutProductGrid();
+            if (outCart.length === 0) closeCartDrawer();
+        }
+
+        function openCartDrawer() {
+            const m = document.getElementById('modal-cart');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function closeCartDrawer() {
+            const m = document.getElementById('modal-cart');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function updatePosFloatingBar() {
+            const bar = document.getElementById('posFloatingCartBar');
+            if (currentMainTab !== 'pos' || outCart.length === 0) {
+                bar.classList.add('hidden');
+                return;
+            }
+            const totalItems = outCart.reduce((s, c) => s + c.qty, 0);
+            const totalSell = outCart.reduce((s, c) => s + (c.qty * c.sellingPrice), 0);
+            document.getElementById('posBarCount').innerText = totalItems;
+            document.getElementById('posBarTotal').innerText = `${totalSell.toLocaleString('th-TH', { minimumFractionDigits: 2 })} ฿`;
+            document.getElementById('posBarSub').innerText = `${outCart.length} รายการยา • ${currentDispenseMode === 'nhso' ? 'โหมด สปสช.' : 'ขายปกติ'}`;
+            bar.classList.remove('hidden');
+        }
+
+        function renderOutCart() {
+            const container = document.getElementById('outCartContainer');
+            if (outCart.length === 0) {
+                container.innerHTML = `<div class="py-10 text-center text-gray-400 text-xs">ยังไม่มีรายการในตะกร้า</div>`;
+            } else {
+                container.innerHTML = outCart.map((item, idx) => `
+                    <div class="bg-white p-3 rounded-2xl border border-gray-100 shadow-sm flex items-start gap-2.5 relative">
+                        <div class="w-6 h-6 rounded-full bg-sky-50 text-sky-600 font-bold flex items-center justify-center text-xs flex-shrink-0 mt-0.5">${idx + 1}</div>
+                        <div class="flex-1 min-w-0 pr-5">
+                            <h5 class="font-bold text-gray-800 text-xs truncate">${item.drugName}</h5>
+                            <p class="text-[10px] text-gray-400 font-mono">${item.lotNo} • ${item.sellingPrice.toFixed(2)}฿/${item.unit}</p>
+                            <div class="mt-2 flex items-center justify-between">
+                                <div class="flex items-center gap-1 bg-gray-50 border border-gray-200 rounded-xl p-0.5">
+                                    <button type="button" onclick="updateOutCartQty('${item.id}', -1)" class="w-7 h-7 rounded-lg bg-white text-red-500 font-bold shadow-sm">-</button>
+                                    <input type="number" min="1" max="${item.maxQty}" value="${item.qty}" onchange="updateOutCartQty('${item.id}', 0, this.value)" class="w-10 text-center bg-transparent text-xs font-bold outline-none">
+                                    <button type="button" onclick="updateOutCartQty('${item.id}', 1)" class="w-7 h-7 rounded-lg bg-white text-sky-600 font-bold shadow-sm">+</button>
+                                </div>
+                                <span class="font-extrabold text-sky-700 text-sm">${(item.qty * item.sellingPrice).toFixed(2)} ฿</span>
+                            </div>
+                        </div>
+                        <button type="button" onclick="removeOutCartItem('${item.id}')" class="absolute top-2.5 right-2.5 text-gray-300 hover:text-red-500">
+                            <i class="ph-fill ph-x-circle text-lg"></i>
+                        </button>
+                    </div>
+                `).join('');
+            }
+            document.getElementById('outCartCount').innerText = outCart.length;
+            calculateOutSummary();
+            updatePosFloatingBar();
+        }
+
+        function setQuickCash(val) {
+            const totalSell = outCart.reduce((s, c) => s + (c.qty * c.sellingPrice), 0);
+            document.getElementById('outCashReceived').value = val === 'exact' ? totalSell.toFixed(2) : val;
+            calculateOutSummary();
+        }
+
+        function calculateOutSummary() {
+            const totalSell = outCart.reduce((s, c) => s + (c.qty * c.sellingPrice), 0);
+            const totalCost = outCart.reduce((s, c) => s + (c.qty * c.unitCost), 0);
+
+            document.getElementById('outNormalTotal').innerText = totalSell.toLocaleString('th-TH', { minimumFractionDigits: 2 });
+            const cash = parseFloat(document.getElementById('outCashReceived').value) || 0;
+            const change = cash - totalSell;
+            const changeEl = document.getElementById('outChangeText');
+            changeEl.innerText = `${change.toFixed(2)} ฿`;
+            changeEl.className = change < 0 ? "text-xl font-extrabold text-red-500" : "text-xl font-extrabold text-emerald-600";
+
+            const nhsoLimit = parseFloat(document.getElementById('outNhsoLimitInput').value) || 150;
+            document.getElementById('outNhsoTotalCost').innerText = `${totalCost.toFixed(2)} ฿`;
+            document.getElementById('outNhsoTotalSell').innerText = `${totalSell.toFixed(2)} ฿`;
+
+            const warnBox = document.getElementById('nhsoOverLimitWarning');
+            if (totalSell > nhsoLimit) {
+                document.getElementById('nhsoOverLimitText').innerText = `เกินวงเงิน สปสช. (${nhsoLimit} ฿) อยู่ ${(totalSell - nhsoLimit).toFixed(2)} ฿`;
+                warnBox.classList.remove('hidden');
+            } else {
+                warnBox.classList.add('hidden');
+            }
+            document.getElementById('btnSaveStockOut').disabled = outCart.length === 0;
+        }
+
+        async function saveNewNhsoLimit() {
+            const val = parseFloat(document.getElementById('outNhsoLimitInput').value);
+            if (isNaN(val) || val <= 0) return;
+            const btn = document.getElementById('btnSaveNhsoLimit');
+            btn.innerText = "..."; btn.disabled = true;
+            try {
+                const res = await apiPost('update_nhso_limit', { limit: val });
+                if (res && res.success) { showQuickToast(`ตั้งวงเงิน สปสช. เป็น ${val} ฿ แล้ว`); calculateOutSummary(); }
+                else showModernAlert("ผิดพลาด", res ? res.message : "บันทึกไม่สำเร็จ", "error");
+            } catch (e) { showModernAlert("เชื่อมต่อล้มเหลว", e.message, "error"); }
+            finally { btn.innerText = "บันทึก"; btn.disabled = false; }
+        }
+
+        function submitStockOut() {
+            if (isSubmittingStockOut || outCart.length === 0) return;
+            const cid = document.getElementById('outCid').value.trim();
+            const totalSell = outCart.reduce((s, c) => s + (c.qty * c.sellingPrice), 0);
+
+            if (currentDispenseMode === 'normal') {
+                const cash = parseFloat(document.getElementById('outCashReceived').value) || 0;
+                if (cash < totalSell) {
+                    showModernAlert("รับเงินไม่ครบ", `ยอดชำระ ${totalSell.toFixed(2)} ฿ แต่รับมา ${cash.toFixed(2)} ฿`, "warning", [], "outCashReceived");
+                    return;
+                }
+                executeSaveStockOut();
+            } else {
+                if (!/^\d{13}$/.test(cid)) { openNhsoCidModal(); return; }
+                const nhsoLimit = parseFloat(document.getElementById('outNhsoLimitInput').value) || 150;
+                if (totalSell > nhsoLimit) {
+                    showModernConfirm("เกินวงเงิน สปสช.", `ราคาขายรวม (${totalSell.toFixed(2)} ฿) เกินวงเงิน ${nhsoLimit} ฿\nต้องการยืนยันการบันทึกหรือไม่?`, executeSaveStockOut);
+                    return;
+                }
+                executeSaveStockOut();
+            }
+        }
+
+        async function executeSaveStockOut() {
+            isSubmittingStockOut = true;
+            showPageLoader('กำลังบันทึกการจ่ายยาและตัดสต็อก...');
+            const payload = {
+                docRef: document.getElementById('outDocRef').value.trim(),
+                mode: currentDispenseMode,
+                cid: document.getElementById('outCid').value.trim(),
+                items: outCart
+            };
+            const cashVal = parseFloat(document.getElementById('outCashReceived').value) || 0;
+            const cartSnapshot = [...outCart];
+
+            try {
+                const res = await apiPost('save_stock_out', payload);
+                if (res && res.success) {
+                    const now = new Date();
+                    const receiptData = {
+                        docRef: payload.docRef, mode: payload.mode, cid: payload.cid,
+                        items: cartSnapshot, cashReceived: cashVal,
+                        dateTime: `${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')}/${now.getFullYear()+543} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`
+                    };
+                    outCart = [];
+                    document.getElementById('outCashReceived').value = '';
+                    document.getElementById('outCid').value = '';
+                    document.getElementById('outCidBadge').classList.add('hidden');
+                    closeCartDrawer();
+                    setDispenseMode('normal', true);
+                    await bootMobileApp(true);
+                    openReceiptModal(receiptData);
+                } else {
+                    hidePageLoader();
+                    showModernAlert("บันทึกไม่สำเร็จ", res ? res.message : "เกิดข้อผิดพลาด", "error");
+                }
+            } catch (e) {
+                hidePageLoader();
+                showModernAlert("เชื่อมต่อล้มเหลว", e.message, "error");
+            } finally {
+                isSubmittingStockOut = false;
+            }
+        }
+
+        // =====================================
+        // 6. เมนู 2: รับยาเข้าสต็อก (Stock In)
+        // =====================================
+        async function fetchNextDocRef() {
+            const dateStr = document.getElementById('docDate').value;
+            const input = document.getElementById('docRef');
+            input.value = 'กำลังสร้างเลข...';
+            try {
+                const res = await apiGet('next_doc_ref', { date: dateStr });
+                input.value = (res && res.nextDocRef) ? res.nextDocRef : 'INV-AUTO-01';
+            } catch (e) {
+                input.value = 'INV-AUTO-01';
+            }
+        }
+
+        function autoGenerateLotNo() {
+            const dVal = document.getElementById('docDate').value;
+            const eVal = document.getElementById('itemExp').value;
+            if (!dVal || !eVal) { document.getElementById('itemLot').value = ''; return; }
+            const [dy, dm] = dVal.split('-');
+            const [ey, em, ed] = eVal.split('-');
+            document.getElementById('itemLot').value = `LOT-${dm}${parseInt(dy,10)+543}-${ed}${em}${parseInt(ey,10)+543}`;
+        }
+
+        function onStockInBarcodeInput() {
+            const code = document.getElementById('itemBarcode').value.trim().toLowerCase();
+            if (!code) return;
+            const found = masterDrugsCache.find(d => d.barcode && d.barcode.toLowerCase() === code);
+            if (found) {
+                document.getElementById('itemDrug').value = found.drugName;
+                onStockInDrugInput();
+            }
+        }
+
+        function onStockInDrugInput() {
+            const val = document.getElementById('itemDrug').value.trim();
+            const extraBox = document.getElementById('newDrugExtraBox');
+            const badge = document.getElementById('drugMatchBadge');
+            if (!val) { extraBox.classList.add('hidden'); badge.classList.add('hidden'); return; }
+
+            const lower = val.toLowerCase();
+            const found = masterDrugsCache.find(d => d.drugName.toLowerCase() === lower || d.drugId.toLowerCase() === lower);
+
+            if (found) {
+                extraBox.classList.add('hidden');
+                badge.innerText = `✓ ยาเดิม (${found.category})`;
+                badge.className = "text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700";
+                badge.classList.remove('hidden');
+                if (found.unit) document.getElementById('itemUnit').value = found.unit;
+                if (found.sellingPrice > 0) document.getElementById('itemSellingPrice').value = found.sellingPrice;
+                if (!document.getElementById('itemBarcode').value && found.barcode) {
+                    document.getElementById('itemBarcode').value = found.barcode;
+                }
+                if (found.photoUrl) {
+                    document.getElementById('itemPhotoBase64').value = found.photoUrl;
+                    const p = document.getElementById('previewItemPhoto');
+                    p.src = found.photoUrl; p.classList.remove('hidden');
+                    document.getElementById('btnRemovePhoto').classList.remove('hidden');
+                    document.getElementById('photoLabelText').innerText = 'ใช้รูปเดิม (แตะเพื่อถ่ายใหม่)';
+                } else {
+                    removeDrugPhoto(true);
+                }
+                calculateItemPreview();
+            } else {
+                extraBox.classList.remove('hidden');
+                badge.innerText = "✨ ยาใหม่";
+                badge.className = "text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800";
+                badge.classList.remove('hidden');
+                autoGenerateNewDrugId();
+            }
+        }
+
+        function autoGenerateNewDrugId() {
+            const cat = (document.getElementById('itemNewCategory').value || '').trim();
+            let prefix = 'GEN';
+            if (cat.includes('ปวด') || cat.includes('ไข้')) prefix = 'PAIN';
+            else if (cat.includes('ปฏิชีวนะ') || cat.includes('ฆ่าเชื้อ')) prefix = 'ABX';
+            else if (cat.includes('แพ้') || cat.includes('น้ำมูก')) prefix = 'ALLG';
+            else if (cat.includes('ไอ') || cat.includes('เสมหะ')) prefix = 'COUGH';
+            else if (cat.includes('กระเพาะ') || cat.includes('อาหาร')) prefix = 'GI';
+            else if (cat.includes('ภายนอก') || cat.includes('ทา') || cat.includes('เจล')) prefix = 'EXT';
+            else if (cat.includes('วิตามิน') || cat.includes('เสริม')) prefix = 'VIT';
+            else if (cat.includes('เวชภัณฑ์') || cat.includes('แผล') || cat.includes('อุปกรณ์')) prefix = 'SUP';
+
+            let maxSeq = 0;
+            const checkId = (idStr) => {
+                const s = String(idStr || '').trim().toUpperCase();
+                if (s.startsWith(prefix + '-')) {
+                    const num = parseInt(s.replace(prefix + '-', ''), 10);
+                    if (!isNaN(num) && num > maxSeq) maxSeq = num;
+                }
+            };
+            masterDrugsCache.forEach(d => checkId(d.drugId));
+            stagedItems.forEach(it => checkId(it.drugId));
+            document.getElementById('itemNewDrugId').value = `${prefix}-${String(maxSeq + 1).padStart(3, '0')}`;
+        }
+
+        function compressDrugImageFile(file, callback) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const MAX_SIZE = 600;
+                    let w = img.width, h = img.height;
+                    if (w > h && w > MAX_SIZE) { h *= MAX_SIZE / w; w = MAX_SIZE; }
+                    else if (h > MAX_SIZE) { w *= MAX_SIZE / h; h = MAX_SIZE; }
+                    canvas.width = w; canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.fillStyle = "#FFFFFF";
+                    ctx.fillRect(0, 0, w, h);
+                    ctx.drawImage(img, 0, 0, w, h);
+                    callback(canvas.toDataURL('image/jpeg', 0.65));
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handleDrugPhoto(input) {
+            const file = input.files[0];
+            if (!file) return;
+            compressDrugImageFile(file, (dataUrl) => {
+                document.getElementById('itemPhotoBase64').value = dataUrl;
+                const p = document.getElementById('previewItemPhoto');
+                p.src = dataUrl; p.classList.remove('hidden');
+                document.getElementById('btnRemovePhoto').classList.remove('hidden');
+                document.getElementById('photoLabelText').innerText = 'แนบรูปแล้ว (แตะเพื่อเปลี่ยน)';
+                saveStockInDraft();
+            });
+        }
+
+        function removeDrugPhoto(skipSave = false) {
+            document.getElementById('itemPhoto').value = '';
+            document.getElementById('itemPhotoBase64').value = '';
+            document.getElementById('photoLabelText').innerText = 'แตะเพื่อถ่ายรูป / เลือกรูป';
+            document.getElementById('previewItemPhoto').classList.add('hidden');
+            document.getElementById('previewItemPhoto').src = '';
+            document.getElementById('btnRemovePhoto').classList.add('hidden');
+            if (!skipSave) saveStockInDraft();
+        }
+
+        function calculateItemPreview() {
+            const buyQty = parseFloat(document.getElementById('itemBuyQty').value) || 0;
+            const packSize = parseFloat(document.getElementById('itemPackSize').value) || 1;
+            const totalCost = parseFloat(document.getElementById('itemTotalCost').value) || 0;
+            const sellingPrice = parseFloat(document.getElementById('itemSellingPrice').value) || 0;
+            const unit = document.getElementById('itemUnit').value.trim() || 'หน่วย';
+
+            const totalBase = buyQty * packSize;
+            const unitCost = totalBase > 0 ? (totalCost / totalBase) : 0;
+            const profit = sellingPrice - unitCost;
+
+            document.getElementById('previewTotalBase').innerText = totalBase.toLocaleString();
+            document.getElementById('previewUnitCost').innerText = unitCost.toFixed(2);
+            document.getElementById('previewUnitText').innerText = unit;
+            const pEl = document.getElementById('previewProfit');
+            pEl.innerText = `${profit.toFixed(2)} ฿`;
+            pEl.className = profit < 0 ? "font-bold text-red-500 text-sm" : "font-bold text-teal-600 text-sm";
+        }
+
+        function addItemToStaging() {
+            const drugInput = document.getElementById('itemDrug').value.trim();
+            const unit = document.getElementById('itemUnit').value.trim();
+            const lot = document.getElementById('itemLot').value.trim();
+            const exp = document.getElementById('itemExp').value;
+            const buyQty = parseFloat(document.getElementById('itemBuyQty').value) || 0;
+            const packSize = parseFloat(document.getElementById('itemPackSize').value) || 1;
+            const totalCost = parseFloat(document.getElementById('itemTotalCost').value) || 0;
+            const sellingPrice = parseFloat(document.getElementById('itemSellingPrice').value) || 0;
+            const barcode = document.getElementById('itemBarcode').value.trim();
+            const photo = document.getElementById('itemPhotoBase64').value;
+
+            const isNewVisible = !document.getElementById('newDrugExtraBox').classList.contains('hidden');
+            const newDrugId = document.getElementById('itemNewDrugId').value.trim().toUpperCase();
+            const newCategory = document.getElementById('itemNewCategory').value.trim() || 'ทั่วไป';
+            const newReorder = parseInt(document.getElementById('itemNewReorder').value, 10) || 20;
+
+            let missing = [];
+            if (!drugInput) missing.push("ชื่อรายการยา");
+            if (!unit) missing.push("หน่วยนับ");
+            if (!exp) missing.push("วันหมดอายุ (Exp)");
+            if (buyQty <= 0) missing.push("จำนวนรับเข้า");
+            if (totalCost <= 0) missing.push("ราคาทุนรวม");
+            if (sellingPrice <= 0) missing.push("ราคาขายต่อหน่วย");
+
+            if (missing.length > 0) {
+                showModernAlert("ข้อมูลยังไม่ครบ", "กรุณากรอกช่องต่อไปนี้ให้ครบ:", "warning", missing);
+                return;
+            }
+
+            const totalBase = buyQty * packSize;
+            const itemObj = {
+                id: editingStagedId || Date.now().toString(),
+                drugId: isNewVisible ? (newDrugId || drugInput) : drugInput,
+                drugName: drugInput, category: newCategory, reorderPoint: newReorder,
+                unit, barcode, lotNo: lot.toUpperCase(), expDate: exp,
+                buyQty, packSize, totalBaseQty: totalBase,
+                totalCost, unitCost: totalCost / totalBase, sellingPrice, photo
+            };
+
+            if (editingStagedId) {
+                const idx = stagedItems.findIndex(it => it.id === editingStagedId);
+                if (idx > -1) stagedItems[idx] = itemObj;
+            } else {
+                stagedItems.push(itemObj);
+            }
+
+            clearItemInputForm(true);
+            renderStagedItems();
+            saveStockInDraft();
+            showQuickToast("เพิ่มเข้ารายการเตรียมบันทึกแล้ว");
+        }
+
+        function editStagedItem(id) {
+            const item = stagedItems.find(it => it.id === id);
+            if (!item) return;
+            editingStagedId = id;
+            document.getElementById('itemDrug').value = item.drugName || '';
+            onStockInDrugInput();
+            if (!document.getElementById('newDrugExtraBox').classList.contains('hidden')) {
+                document.getElementById('itemNewDrugId').value = item.drugId || '';
+                document.getElementById('itemNewCategory').value = item.category || 'ทั่วไป';
+                document.getElementById('itemNewReorder').value = item.reorderPoint || 20;
+            }
+            document.getElementById('itemUnit').value = item.unit || '';
+            document.getElementById('itemBarcode').value = item.barcode || '';
+            document.getElementById('itemExp').value = item.expDate || '';
+            document.getElementById('itemLot').value = item.lotNo || '';
+            document.getElementById('itemBuyQty').value = item.buyQty || 1;
+            document.getElementById('itemPackSize').value = item.packSize || 1;
+            document.getElementById('itemTotalCost').value = item.totalCost || '';
+            document.getElementById('itemSellingPrice').value = item.sellingPrice || '';
+
+            if (item.photo) {
+                document.getElementById('itemPhotoBase64').value = item.photo;
+                const p = document.getElementById('previewItemPhoto');
+                p.src = item.photo; p.classList.remove('hidden');
+                document.getElementById('btnRemovePhoto').classList.remove('hidden');
+            } else removeDrugPhoto(true);
+
+            calculateItemPreview();
+            const btn = document.getElementById('btnAddStaging');
+            btn.innerHTML = '<i class="ph-bold ph-check-circle text-lg"></i> บันทึกการแก้ไข';
+            btn.className = "flex-1 py-3 bg-amber-500 text-white rounded-xl text-sm font-bold flex items-center justify-center gap-1.5 shadow-md";
+            document.getElementById('btnCancelEditStaging').classList.remove('hidden');
+            renderStagedItems();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function removeStagedItem(id) {
+            if (editingStagedId === id) clearItemInputForm(true);
+            stagedItems = stagedItems.filter(it => it.id !== id);
+            renderStagedItems();
+            saveStockInDraft();
+        }
+
+        function clearItemInputForm(skipSave = false) {
+            editingStagedId = null;
+            ['itemDrug', 'itemUnit', 'itemBarcode', 'itemLot', 'itemExp', 'itemTotalCost', 'itemSellingPrice', 'itemNewDrugId'].forEach(id => document.getElementById(id).value = '');
+            document.getElementById('itemBuyQty').value = '1';
+            document.getElementById('itemPackSize').value = '1';
+            document.getElementById('itemNewCategory').value = 'ทั่วไป';
+            document.getElementById('itemNewReorder').value = '20';
+            document.getElementById('newDrugExtraBox').classList.add('hidden');
+            document.getElementById('drugMatchBadge').classList.add('hidden');
+            const btn = document.getElementById('btnAddStaging');
+            btn.innerHTML = '<i class="ph-bold ph-plus-circle text-lg"></i> เพิ่มเข้ารายการรับเข้า';
+            btn.className = "flex-1 py-3 bg-indigo-100 text-indigo-700 active:bg-indigo-200 rounded-xl text-sm font-bold flex items-center justify-center gap-1.5 shadow-sm";
+            document.getElementById('btnCancelEditStaging').classList.add('hidden');
+            removeDrugPhoto(true);
+            calculateItemPreview();
+            renderStagedItems();
+            if (!skipSave) saveStockInDraft();
+        }
+
+        function renderStagedItems() {
+            const container = document.getElementById('stagedItemsContainer');
+            const btnSave = document.getElementById('btnSaveStockIn');
+            let grandTotal = 0;
+
+            if (stagedItems.length === 0) {
+                container.innerHTML = `<div id="emptyStagedState" class="py-6 text-center text-gray-400 text-xs">ยังไม่มีรายการยาที่เพิ่มไว้</div>`;
+                btnSave.disabled = true;
+            } else {
+                btnSave.disabled = false;
+                container.innerHTML = stagedItems.map((it, i) => {
+                    grandTotal += it.totalCost;
+                    return `
+                        <div class="bg-white p-3 rounded-2xl border ${editingStagedId === it.id ? 'border-amber-400 ring-2 ring-amber-100' : 'border-gray-100'} shadow-sm relative">
+                            <div class="pr-14">
+                                <div class="font-bold text-gray-800 text-xs">${i + 1}. ${it.drugName}</div>
+                                <div class="text-[10px] text-gray-500 font-mono mt-0.5">${it.lotNo} • Exp: ${it.expDate}</div>
+                                <div class="mt-1.5 flex justify-between items-center text-xs">
+                                    <span class="text-indigo-600 font-bold">+${it.totalBaseQty.toLocaleString()} ${it.unit}</span>
+                                    <span class="font-bold text-emerald-600">${it.totalCost.toLocaleString('th-TH', { minimumFractionDigits: 2 })} ฿</span>
+                                </div>
+                            </div>
+                            <div class="absolute top-2.5 right-2.5 flex gap-1">
+                                <button type="button" onclick="editStagedItem('${it.id}')" class="w-7 h-7 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center"><i class="ph-fill ph-pencil-simple text-sm"></i></button>
+                                <button type="button" onclick="removeStagedItem('${it.id}')" class="w-7 h-7 rounded-full bg-red-50 text-red-500 flex items-center justify-center"><i class="ph-fill ph-trash text-sm"></i></button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+            document.getElementById('stagedCount').innerText = stagedItems.length;
+            document.getElementById('grandTotalCost').innerText = grandTotal.toLocaleString('th-TH', { minimumFractionDigits: 2 });
+        }
+
+        async function submitStockIn() {
+            if (isSubmittingStockIn || stagedItems.length === 0) return;
+            isSubmittingStockIn = true;
+            showPageLoader('กำลังบันทึกรับยาเข้าสต็อก...');
+            const payload = {
+                docRef: document.getElementById('docRef').value.trim(),
+                docDate: document.getElementById('docDate').value,
+                supplier: document.getElementById('docSupplier').value.trim(),
+                items: stagedItems
+            };
+            try {
+                const res = await apiPost('save_stock_in', payload);
+                if (res && res.success) {
+                    stagedItems = [];
+                    localStorage.removeItem(STOCK_IN_DRAFT_KEY);
+                    document.getElementById('stockInDraftRow').classList.add('hidden');
+                    document.getElementById('docSupplier').value = '';
+                    clearItemInputForm(true);
+                    await bootMobileApp(true);
+                    fetchNextDocRef();
+                    showModernAlert("บันทึกสำเร็จ", res.message, "success");
+                } else {
+                    hidePageLoader();
+                    showModernAlert("เกิดข้อผิดพลาด", res ? res.message : "บันทึกไม่สำเร็จ", "error");
+                }
+            } catch (e) {
+                hidePageLoader();
+                showModernAlert("เชื่อมต่อล้มเหลว", e.message, "error");
+            } finally {
+                isSubmittingStockIn = false;
+            }
+        }
+
+        // Auto-save draft สำหรับหน้ารับเข้า
+        function scheduleStockInDraftSave() {
+            if (isRestoringStockInDraft) return;
+            clearTimeout(stockInDraftTimer);
+            stockInDraftTimer = setTimeout(saveStockInDraft, 350);
+        }
+
+        function saveStockInDraft() {
+            if (isRestoringStockInDraft) return;
+            const hasData = stagedItems.length > 0 || ['docSupplier', 'itemDrug', 'itemBarcode', 'itemTotalCost'].some(id => (document.getElementById(id).value || '').trim() !== '');
+            if (!hasData) {
+                localStorage.removeItem(STOCK_IN_DRAFT_KEY);
+                document.getElementById('stockInDraftRow').classList.add('hidden');
+                return;
+            }
+            const now = new Date();
+            const t = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+            const draft = {
+                docDate: document.getElementById('docDate').value,
+                docSupplier: document.getElementById('docSupplier').value,
+                stagedItems: stagedItems,
+                savedAt: t
+            };
+            try {
+                localStorage.setItem(STOCK_IN_DRAFT_KEY, JSON.stringify(draft));
+                document.getElementById('stockInDraftBadgeText').innerText = `บันทึกฉบับร่างอัตโนมัติ ${t}`;
+                document.getElementById('stockInDraftRow').classList.remove('hidden');
+            } catch (e) {}
+        }
+
+        function restoreStockInDraft() {
+            const raw = localStorage.getItem(STOCK_IN_DRAFT_KEY);
+            if (!raw) return;
+            try {
+                const draft = JSON.parse(raw);
+                isRestoringStockInDraft = true;
+                if (draft.docDate) document.getElementById('docDate').value = draft.docDate;
+                if (draft.docSupplier) document.getElementById('docSupplier').value = draft.docSupplier;
+                if (Array.isArray(draft.stagedItems) && draft.stagedItems.length > 0) {
+                    stagedItems = draft.stagedItems;
+                    renderStagedItems();
+                    document.getElementById('stockInDraftBadgeText').innerText = `กู้คืนฉบับร่างล่าสุด (${draft.savedAt || ''})`;
+                    document.getElementById('stockInDraftRow').classList.remove('hidden');
+                }
+                isRestoringStockInDraft = false;
+            } catch (e) { isRestoringStockInDraft = false; }
+        }
+
+        function confirmClearStockInDraft() {
+            showModernConfirm("ล้างฉบับร่าง?", "ต้องการลบรายการรับเข้าที่ค้างไว้ทั้งหมดใช่หรือไม่?", () => {
+                stagedItems = [];
+                localStorage.removeItem(STOCK_IN_DRAFT_KEY);
+                document.getElementById('docSupplier').value = '';
+                document.getElementById('stockInDraftRow').classList.add('hidden');
+                clearItemInputForm(true);
+            });
+        }
+
+        // =====================================
+        // 7. เมนู 3: สต็อกยา & แก้ไขรูป/บาร์โค้ด
+        // =====================================
+        function setInvFilter(filter) {
+            currentInvFilter = filter;
+            ['all', 'low', 'out'].forEach(f => {
+                const b = document.getElementById(`invF-${f}`);
+                if (!b) return;
+                b.className = f === filter
+                    ? "px-3.5 py-1.5 rounded-full text-xs font-bold bg-orange-500 text-white shadow-sm whitespace-nowrap"
+                    : "px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-gray-600 border border-gray-200 whitespace-nowrap";
+            });
+            renderInventoryList();
+        }
+
+        function renderInventoryList() {
+            if (!pharmacyDashData) return;
+            const list = pharmacyDashData.inventoryList || [];
+            document.getElementById('invCntAll').innerText = list.length;
+            document.getElementById('invCntLow').innerText = list.filter(d => d.isLowStock && d.totalQty > 0).length;
+            document.getElementById('invCntOut').innerText = list.filter(d => d.totalQty <= 0).length;
+
+            const q = (document.getElementById('invSearchInput').value || '').toLowerCase().trim();
+            const filtered = list.filter(d => {
+                if (currentInvFilter === 'low' && !(d.isLowStock && d.totalQty > 0)) return false;
+                if (currentInvFilter === 'out' && d.totalQty > 0) return false;
+                if (!q) return true;
+                return d.drugName.toLowerCase().includes(q) ||
+                       d.drugId.toLowerCase().includes(q) ||
+                       d.category.toLowerCase().includes(q) ||
+                       (d.barcode && d.barcode.toLowerCase().includes(q)) ||
+                       (d.lots || []).some(l => l.barcode && l.barcode.toLowerCase().includes(q));
+            });
+
+            const container = document.getElementById('invListContainer');
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="glass rounded-3xl py-12 text-center text-gray-400 text-sm">ไม่พบรายการยา</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(d => {
+                const safeId = d.drugId.replace(/'/g, "\\'");
+                const statusBadge = d.totalQty <= 0
+                    ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-gray-200 text-gray-600">หมดสต็อก</span>'
+                    : (d.isLowStock
+                        ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-600">ใกล้หมด</span>'
+                        : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">ปกติ</span>');
+                const thumb = d.photoUrl
+                    ? `<img src="${d.photoUrl}" loading="lazy" class="w-12 h-12 rounded-2xl object-cover border border-white shadow-sm flex-shrink-0">`
+                    : `<div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-400 flex items-center justify-center flex-shrink-0"><i class="ph-fill ph-pill text-2xl"></i></div>`;
+
+                return `
+                    <div onclick="openLotDetailModal('${safeId}')" class="card-3d glass rounded-2xl p-3 flex items-center gap-3 cursor-pointer">
+                        ${thumb}
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center gap-1.5">
+                                <h4 class="font-bold text-gray-800 text-sm truncate">${d.drugName}</h4>
+                            </div>
+                            <div class="text-[11px] text-gray-500 flex items-center gap-2 mt-0.5">
+                                <span class="font-mono">${d.drugId}</span>
+                                <span>•</span>
+                                <span class="truncate">${d.barcode ? d.barcode : 'ยังไม่ระบุบาร์โค้ด'}</span>
+                            </div>
+                        </div>
+                        <div class="text-right flex-shrink-0">
+                            <div class="font-extrabold text-sm ${d.isLowStock ? 'text-red-600' : 'text-indigo-600'}">${d.totalQty.toLocaleString()} <span class="text-[10px] font-normal text-gray-400">${d.unit}</span></div>
+                            <div class="mt-0.5">${statusBadge}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function handleDetailImgError(imgEl, placeholderId) {
+            if (imgEl) imgEl.classList.add('hidden');
+            const ph = document.getElementById(placeholderId);
+            if (ph) ph.classList.remove('hidden');
+        }
+
+        function openLotDetailModal(drugId) {
+            const drug = (pharmacyDashData.inventoryList || []).find(d => d.drugId === drugId);
+            if (!drug) return;
+            currentDetailDrug = drug;
+            pendingDetailMainPhotoBase64 = "";
+            document.getElementById('lotDetailTitle').innerText = drug.drugName;
+
+            const lotsArr = Array.isArray(drug.lots) ? drug.lots : [];
+            const firstLotBc = lotsArr.find(l => l.barcode);
+            const firstLotPh = lotsArr.find(l => l.photoUrl);
+            const mainBarcodeVal = drug.barcode || (firstLotBc ? firstLotBc.barcode : '');
+            const mainPhotoUrl = drug.photoUrl || (firstLotPh ? firstLotPh.photoUrl : '');
+
+            const summaryHtml = `
+                <div class="bg-white rounded-2xl border border-indigo-100 p-3.5 shadow-sm space-y-3.5">
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <div class="bg-gray-50 p-2.5 rounded-xl"><span class="text-gray-400 block text-[10px]">รหัส / หมวดหมู่</span><b class="text-indigo-700">${drug.drugId}</b> • ${drug.category}</div>
+                        <div class="bg-gray-50 p-2.5 rounded-xl text-right"><span class="text-gray-400 block text-[10px]">คงเหลือ / ราคาขาย</span><b class="text-emerald-600">${drug.totalQty} ${drug.unit}</b> • <b class="text-sky-600">${Number(drug.sellingPrice||0).toFixed(2)}฿</b></div>
+                    </div>
+
+                    <!-- แก้ไขรูปภาพหลัก -->
+                    <div class="bg-sky-50/70 border border-sky-100 rounded-xl p-3 space-y-2.5">
+                        <div class="text-xs font-bold text-sky-900 flex items-center gap-1.5"><i class="ph-bold ph-image text-sky-600"></i> รูปภาพหลักของรายการยา</div>
+                        <div class="flex items-center gap-3">
+                            <img id="detailMainPhotoPreview" src="${mainPhotoUrl}" onclick="if(this.src) window.open(this.src)" onerror="handleDetailImgError(this, 'detailMainPhotoPlaceholder')" class="${mainPhotoUrl ? '' : 'hidden'} w-16 h-16 rounded-2xl object-cover border-2 border-white shadow-sm flex-shrink-0">
+                            <div id="detailMainPhotoPlaceholder" class="${mainPhotoUrl ? 'hidden' : 'flex'} w-16 h-16 rounded-2xl bg-white border border-sky-200 text-sky-400 items-center justify-center flex-shrink-0"><i class="ph-fill ph-pill text-2xl"></i></div>
+                            <div class="flex-1 flex flex-wrap gap-1.5">
+                                <label class="px-3 py-2 bg-white text-sky-700 border border-sky-200 rounded-xl text-xs font-bold cursor-pointer inline-flex items-center gap-1">
+                                    <i class="ph-bold ph-camera"></i> <span>${mainPhotoUrl ? 'เปลี่ยนรูป' : 'ถ่าย/เลือกรูป'}</span>
+                                    <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" capture="environment" class="hidden" onchange="handleDetailMainPhotoSelect(this)">
+                                </label>
+                                <button type="button" id="btnSaveMainPhoto" onclick="saveDrugPhotoUpdate(false)" disabled class="px-3 py-2 bg-sky-600 text-white rounded-xl text-xs font-bold disabled:opacity-40">บันทึกรูป</button>
+                                <button type="button" onclick="confirmRemoveDrugMainPhoto()" class="${mainPhotoUrl ? 'inline-flex' : 'hidden'} px-2.5 py-2 bg-rose-50 text-rose-600 border border-rose-200 rounded-xl text-xs font-bold">ลบ</button>
+                            </div>
+                        </div>
+                        <p id="detailMainPhotoHint" class="text-[10px] text-gray-500">อัปเดตรูปภาพหลักจะนำไปใช้กับทุกล็อตและหน้าจ่ายยา</p>
+                    </div>
+
+                    <!-- แก้ไขบาร์โค้ดหลัก + สแกนกล้อง -->
+                    <div class="bg-indigo-50/70 border border-indigo-100 rounded-xl p-3 space-y-2">
+                        <div class="text-xs font-bold text-indigo-900 flex items-center gap-1.5"><i class="ph-bold ph-barcode text-indigo-600"></i> เลขบาร์โค้ดหลัก (อัปเดตให้ทุกล็อต)</div>
+                        <div class="flex gap-1.5">
+                            <input type="text" id="detailMainBarcodeInput" value="${mainBarcodeVal}" placeholder="ยิงสแกนหรือพิมพ์เลข..." class="flex-1 min-w-0 px-3 py-2 bg-white border border-indigo-200 rounded-xl text-xs font-mono font-bold outline-none">
+                            <button type="button" onclick="openBarcodeScanner('edit-main-barcode')" class="px-3 py-2 bg-indigo-100 text-indigo-700 rounded-xl text-xs font-bold flex items-center gap-1 flex-shrink-0"><i class="ph-bold ph-camera text-base"></i></button>
+                            <button type="button" id="btnSaveMainBarcode" onclick="saveDrugBarcodeUpdate()" class="px-3.5 py-2 bg-indigo-600 text-white rounded-xl text-xs font-bold flex-shrink-0">บันทึก</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-xs font-bold text-gray-600 pt-1">รายการสต็อกรายล็อต (${lotsArr.length} ล็อต)</div>
+            `;
+
+            const lotsHtml = lotsArr.length === 0
+                ? `<div class="bg-white rounded-2xl border border-dashed border-gray-200 py-6 text-center text-gray-400 text-xs">ยังไม่มีล็อตคงเหลือในคลัง</div>`
+                : lotsArr.map((l, idx) => `
+                    <div class="bg-white p-3 rounded-2xl border border-gray-200 shadow-sm space-y-2.5">
+                        <div class="flex items-center gap-3">
+                            <div class="relative flex-shrink-0">
+                                <img id="lotPhotoPreview-${idx}" src="${l.photoUrl || ''}" onclick="if(this.src) window.open(this.src)" onerror="handleDetailImgError(this, 'lotPhotoPlaceholder-${idx}')" class="${l.photoUrl ? '' : 'hidden'} w-14 h-14 rounded-xl object-cover border">
+                                <div id="lotPhotoPlaceholder-${idx}" class="${l.photoUrl ? 'hidden' : 'flex'} w-14 h-14 rounded-xl bg-indigo-50 text-indigo-400 items-center justify-center"><i class="ph-fill ph-pill text-2xl"></i></div>
+                                <label id="lotPhotoBtn-${idx}" class="absolute -bottom-1.5 -right-1.5 w-6 h-6 rounded-full bg-sky-500 text-white border-2 border-white flex items-center justify-center cursor-pointer shadow">
+                                    <i class="ph-bold ph-camera text-[10px]"></i>
+                                    <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" capture="environment" class="hidden" onchange="handleLotPhotoSelect(this, ${idx})">
+                                </label>
+                            </div>
+                            <div class="flex-1 min-w-0 text-xs">
+                                <div class="font-mono font-bold text-indigo-700 truncate">${l.lotNo}</div>
+                                <div class="text-orange-600 text-[11px]">Exp: ${l.expDate}</div>
+                                <div class="text-gray-500 text-[11px]">ทุน ${Number(l.unitCost||0).toFixed(2)}฿ • ขาย ${Number(l.sellingPrice||0).toFixed(2)}฿</div>
+                            </div>
+                            <div class="text-right flex-shrink-0">
+                                <span class="block text-base font-extrabold text-emerald-600">${l.remainingQty.toLocaleString()}</span>
+                                <span class="text-[10px] text-gray-400">${l.unit}</span>
+                            </div>
+                        </div>
+                        <div class="pt-2 border-t border-gray-100 flex items-center gap-1.5">
+                            <input type="text" id="lotBarcodeInput-${idx}" value="${l.barcode || ''}" placeholder="บาร์โค้ดเฉพาะล็อต..." class="flex-1 min-w-0 px-2.5 py-1.5 bg-gray-50 border border-gray-200 rounded-lg text-xs font-mono outline-none">
+                            <button type="button" onclick="openBarcodeScanner('edit-lot-barcode', ${idx})" class="px-2.5 py-1.5 bg-indigo-50 text-indigo-700 rounded-lg text-xs font-bold flex-shrink-0"><i class="ph-bold ph-camera"></i></button>
+                            <button type="button" id="btnSaveLotBarcode-${idx}" onclick="saveDrugBarcodeUpdate(${idx})" class="px-3 py-1.5 bg-indigo-600 text-white rounded-lg text-[11px] font-bold flex-shrink-0">บันทึก</button>
+                        </div>
+                    </div>
+                `).join('');
+
+            document.getElementById('lotDetailBody').innerHTML = summaryHtml + lotsHtml;
+            const m = document.getElementById('modal-lot-detail');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function closeLotDetailModal() {
+            const m = document.getElementById('modal-lot-detail');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function handleDetailMainPhotoSelect(input) {
+            const file = input.files[0];
+            if (!file) return;
+            compressDrugImageFile(file, (dataUrl) => {
+                pendingDetailMainPhotoBase64 = dataUrl;
+                const p = document.getElementById('detailMainPhotoPreview');
+                p.src = dataUrl; p.classList.remove('hidden');
+                document.getElementById('detailMainPhotoPlaceholder').classList.add('hidden');
+                document.getElementById('btnSaveMainPhoto').disabled = false;
+                document.getElementById('detailMainPhotoHint').innerText = 'เลือกรูปใหม่แล้ว — กดปุ่ม "บันทึกรูป" เพื่ออัปโหลด';
+            });
+        }
+
+        async function saveDrugPhotoUpdate(isRemove = false) {
+            if (!currentDetailDrug) return;
+            if (!isRemove && !pendingDetailMainPhotoBase64) return;
+            showPageLoader(isRemove ? 'กำลังลบรูปภาพ...' : 'กำลังอัปโหลดรูปภาพ...');
+            try {
+                const res = await apiPost('update_photo', {
+                    drugId: currentDetailDrug.drugId,
+                    drugName: currentDetailDrug.drugName,
+                    lotNo: "",
+                    photoBase64: isRemove ? "" : pendingDetailMainPhotoBase64,
+                    removePhoto: isRemove
+                });
+                hidePageLoader();
+                if (res && res.success) {
+                    const url = res.photoUrl || "";
+                    currentDetailDrug.photoUrl = url;
+                    (currentDetailDrug.lots || []).forEach(l => l.photoUrl = url);
+                    availableStockLots.forEach(l => {
+                        if (l.drugName.toUpperCase() === currentDetailDrug.drugName.toUpperCase()) l.photoUrl = url;
+                    });
+                    openLotDetailModal(currentDetailDrug.drugId);
+                    renderInventoryList();
+                    renderOutProductGrid();
+                    showModernAlert("สำเร็จ", res.message, "success");
+                } else showModernAlert("ไม่สำเร็จ", res ? res.message : "เกิดข้อผิดพลาด", "error");
+            } catch (e) {
+                hidePageLoader();
+                showModernAlert("เชื่อมต่อล้มเหลว", e.message, "error");
+            }
+        }
+
+        function confirmRemoveDrugMainPhoto() {
+            if (!currentDetailDrug) return;
+            showModernConfirm("ยืนยันลบรูปภาพ?", `ต้องการลบรูปภาพของ "${currentDetailDrug.drugName}" ใช่หรือไม่?`, () => saveDrugPhotoUpdate(true));
+        }
+
+        function handleLotPhotoSelect(input, lotIdx) {
+            const file = input.files[0];
+            if (!file || !currentDetailDrug) return;
+            const lot = currentDetailDrug.lots[lotIdx];
+            if (!lot) return;
+
+            compressDrugImageFile(file, async (dataUrl) => {
+                showPageLoader('กำลังอัปเดตรูปภาพประจำล็อต...');
+                try {
+                    const res = await apiPost('update_photo', {
+                        drugId: currentDetailDrug.drugId,
+                        drugName: currentDetailDrug.drugName,
+                        lotNo: lot.lotNo,
+                        photoBase64: dataUrl,
+                        removePhoto: false
+                    });
+                    hidePageLoader();
+                    if (res && res.success) {
+                        lot.photoUrl = res.photoUrl;
+                        if (!currentDetailDrug.photoUrl) currentDetailDrug.photoUrl = res.photoUrl;
+                        openLotDetailModal(currentDetailDrug.drugId);
+                        renderInventoryList();
+                        showQuickToast("อัปเดตรูปประจำล็อตแล้ว");
+                    } else showModernAlert("ไม่สำเร็จ", res ? res.message : "เกิดข้อผิดพลาด", "error");
+                } catch (e) {
+                    hidePageLoader();
+                    showModernAlert("เชื่อมต่อล้มเหลว", e.message, "error");
+                }
+            });
+        }
+
+        async function saveDrugBarcodeUpdate(lotIdx = null) {
+            if (!currentDetailDrug) return;
+            const isLot = lotIdx !== null;
+            const lot = isLot ? currentDetailDrug.lots[lotIdx] : null;
+            const inputEl = document.getElementById(isLot ? `lotBarcodeInput-${lotIdx}` : 'detailMainBarcodeInput');
+            if (!inputEl) return;
+
+            const newBarcode = inputEl.value.trim();
+            showPageLoader('กำลังบันทึกบาร์โค้ด...');
+            try {
+                const res = await apiPost('update_barcode', {
+                    drugId: currentDetailDrug.drugId,
+                    drugName: currentDetailDrug.drugName,
+                    lotNo: lot ? lot.lotNo : "",
+                    barcode: newBarcode
+                });
+                hidePageLoader();
+                if (res && res.success) {
+                    if (isLot && lot) {
+                        lot.barcode = newBarcode;
+                        if (!currentDetailDrug.barcode) currentDetailDrug.barcode = newBarcode;
+                    } else {
+                        currentDetailDrug.barcode = newBarcode;
+                        (currentDetailDrug.lots || []).forEach(l => l.barcode = newBarcode);
+                        availableStockLots.forEach(l => {
+                            if (l.drugName.toUpperCase() === currentDetailDrug.drugName.toUpperCase()) l.barcode = newBarcode;
+                        });
+                    }
+                    openLotDetailModal(currentDetailDrug.drugId);
+                    renderInventoryList();
+                    showModernAlert("สำเร็จ", res.message, "success");
+                } else showModernAlert("ไม่สำเร็จ", res ? res.message : "เกิดข้อผิดพลาด", "error");
+            } catch (e) {
+                hidePageLoader();
+                showModernAlert("เชื่อมต่อล้มเหลว", e.message, "error");
+            }
+        }
+
+        // =====================================
+        // 8. เมนู 4: รายงาน (บิลจ่ายยา & บิลรับเข้า)
+        // =====================================
+        function getActiveHistorySource() {
+            return customHistoryData || pharmacyDashData;
+        }
+
+        function buildGroupedBillsAndReceipts() {
+            const src = getActiveHistorySource();
+            if (!src) return;
+
+            const inMap = {};
+            (src.stockInHistory || []).forEach(r => {
+                const key = r.docRef || 'ไม่ระบุเลขที่';
+                if (!inMap[key]) inMap[key] = { docRef: key, timestamp: r.timestamp, supplier: r.supplier || '-', items: [], totalCost: 0 };
+                inMap[key].items.push(r);
+                inMap[key].totalCost += (parseFloat(r.totalCost) || 0);
+            });
+            groupedStockInBills = Object.values(inMap);
+
+            const outMap = {};
+            (src.stockOutHistory || []).forEach(r => {
+                const key = r.docRef || 'ไม่ระบุเลขที่';
+                const isNhso = (r.reason || '').includes('สปสช');
+                if (!outMap[key]) {
+                    outMap[key] = { docRef: key, dateTime: r.timestamp, mode: isNhso ? 'nhso' : 'normal', reason: r.reason || 'ขายปกติ', cid: r.cid || '', items: [], totalSell: 0 };
+                }
+                outMap[key].items.push({
+                    drugName: r.drugName, lotNo: r.lotNo, qty: parseFloat(r.qty) || 0,
+                    unit: r.unit || 'หน่วย', unitCost: parseFloat(r.unitCost) || 0, sellingPrice: parseFloat(r.sellingPrice) || 0
+                });
+                outMap[key].totalSell += (parseFloat(r.totalPrice) || 0);
+            });
+            groupedReceiptsList = Object.values(outMap);
+        }
+
+        function switchReportTab(tab) {
+            currentReportTab = tab;
+            document.getElementById('repTab-receipts').className = tab === 'receipts'
+                ? "flex-1 py-2 rounded-full text-xs font-bold bg-indigo-600 text-white shadow-sm flex items-center justify-center gap-1.5"
+                : "flex-1 py-2 rounded-full text-xs font-bold text-gray-500 flex items-center justify-center gap-1.5";
+            document.getElementById('repTab-stockin').className = tab === 'stockin'
+                ? "flex-1 py-2 rounded-full text-xs font-bold bg-indigo-600 text-white shadow-sm flex items-center justify-center gap-1.5"
+                : "flex-1 py-2 rounded-full text-xs font-bold text-gray-500 flex items-center justify-center gap-1.5";
+            renderReportsList();
+        }
+
+        async function fetchHistoryByDateRange() {
+            const start = document.getElementById('repDateStart').value;
+            const end = document.getElementById('repDateEnd').value;
+            if (!start || !end) { showModernAlert("ระบุวันที่", "กรุณาเลือกทั้งวันที่เริ่มต้นและสิ้นสุดครับ", "warning"); return; }
+            if (start > end) { showModernAlert("วันที่ไม่ถูกต้อง", "วันที่เริ่มต้นต้องไม่มากกว่าวันที่สิ้นสุด", "warning"); return; }
+
+            showPageLoader(`กำลังดึงรายงาน ${start} ถึง ${end}...`);
+            try {
+                const res = await apiGet('search_history', { start, end });
+                hidePageLoader();
+                if (res && res.success) {
+                    customHistoryData = res;
+                    buildGroupedBillsAndReceipts();
+                    document.getElementById('btnResetRepDate').classList.remove('hidden');
+                    renderReportsList();
+                } else showModernAlert("ค้นหาไม่สำเร็จ", res ? res.message : "เกิดข้อผิดพลาด", "error");
+            } catch (e) {
+                hidePageLoader();
+                showModernAlert("เชื่อมต่อล้มเหลว", e.message, "error");
+            }
+        }
+
+        function resetHistoryDateFilter() {
+            customHistoryData = null;
+            document.getElementById('repDateStart').value = '';
+            document.getElementById('repDateEnd').value = '';
+            document.getElementById('btnResetRepDate').classList.add('hidden');
+            buildGroupedBillsAndReceipts();
+            renderReportsList();
+        }
+
+        function renderReportsList() {
+            const q = (document.getElementById('repSearchInput').value || '').toLowerCase().trim();
+            const box = document.getElementById('repListContainer');
+
+            if (currentReportTab === 'receipts') {
+                const filtered = groupedReceiptsList.filter(r =>
+                    r.docRef.toLowerCase().includes(q) || r.cid.includes(q) || r.reason.toLowerCase().includes(q) ||
+                    r.items.some(it => it.drugName.toLowerCase().includes(q))
+                );
+                const sumAmt = filtered.reduce((s, r) => s + r.totalSell, 0);
+                document.getElementById('repSumCountLabel').innerText = 'จำนวนบิลจ่ายยา';
+                document.getElementById('repSumCount').innerText = `${filtered.length} บิล`;
+                document.getElementById('repSumAmountLabel').innerText = 'มูลค่าจ่ายยารวม';
+                document.getElementById('repSumAmount').innerText = `${sumAmt.toLocaleString('th-TH', { minimumFractionDigits: 2 })} ฿`;
+
+                if (filtered.length === 0) {
+                    box.innerHTML = `<div class="glass rounded-3xl py-12 text-center text-gray-400 text-sm">ไม่พบบิลจ่ายยา</div>`;
+                    return;
+                }
+
+                box.innerHTML = filtered.map(rec => {
+                    const isNhso = rec.mode === 'nhso';
+                    const safeRef = rec.docRef.replace(/'/g, "\\'");
+                    const names = rec.items.slice(0, 2).map(it => `${it.drugName} (${it.qty})`).join(', ') + (rec.items.length > 2 ? ` +${rec.items.length - 2}` : '');
+                    return `
+                        <div onclick="reprintPastReceipt('${safeRef}')" class="card-3d glass rounded-2xl p-3.5 cursor-pointer space-y-1.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="font-mono font-bold text-xs text-sky-700">${rec.docRef}</span>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isNhso ? 'bg-orange-100 text-orange-700' : 'bg-sky-100 text-sky-700'}">${rec.reason}</span>
+                            </div>
+                            <div class="text-xs text-gray-700 line-clamp-1">${names}</div>
+                            <div class="flex items-center justify-between pt-1.5 border-t border-gray-100 text-xs">
+                                <span class="text-[11px] text-gray-400">${rec.dateTime}</span>
+                                <span class="font-extrabold ${isNhso ? 'text-orange-600' : 'text-sky-700'}">${isNhso ? `สปสช. (${rec.totalSell.toFixed(2)}฿)` : `${rec.totalSell.toLocaleString('th-TH', { minimumFractionDigits: 2 })} ฿`}</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } else {
+                const filtered = groupedStockInBills.filter(b =>
+                    b.docRef.toLowerCase().includes(q) || b.supplier.toLowerCase().includes(q) ||
+                    b.items.some(it => it.drugName.toLowerCase().includes(q) || it.lotNo.toLowerCase().includes(q))
+                );
+                const sumAmt = filtered.reduce((s, b) => s + b.totalCost, 0);
+                document.getElementById('repSumCountLabel').innerText = 'จำนวนบิลรับเข้า';
+                document.getElementById('repSumCount').innerText = `${filtered.length} บิล`;
+                document.getElementById('repSumAmountLabel').innerText = 'มูลค่าต้นทุนรวม';
+                document.getElementById('repSumAmount').innerText = `${sumAmt.toLocaleString('th-TH', { minimumFractionDigits: 2 })} ฿`;
+
+                if (filtered.length === 0) {
+                    box.innerHTML = `<div class="glass rounded-3xl py-12 text-center text-gray-400 text-sm">ไม่พบบิลรับยาเข้า</div>`;
+                    return;
+                }
+
+                box.innerHTML = filtered.map(b => {
+                    const safeRef = b.docRef.replace(/'/g, "\\'");
+                    const names = b.items.slice(0, 2).map(it => it.drugName).join(', ') + (b.items.length > 2 ? ` +${b.items.length - 2}` : '');
+                    return `
+                        <div onclick="openStockInBillDetail('${safeRef}')" class="card-3d glass rounded-2xl p-3.5 cursor-pointer space-y-1.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="font-mono font-bold text-xs text-indigo-700">${b.docRef}</span>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-700">${b.items.length} รายการ</span>
+                            </div>
+                            <div class="text-xs font-semibold text-gray-800 truncate">Supplier: ${b.supplier}</div>
+                            <div class="text-[11px] text-gray-500 truncate">${names}</div>
+                            <div class="flex items-center justify-between pt-1.5 border-t border-gray-100 text-xs">
+                                <span class="text-[11px] text-gray-400">${b.timestamp}</span>
+                                <span class="font-extrabold text-emerald-600">${b.totalCost.toLocaleString('th-TH', { minimumFractionDigits: 2 })} ฿</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function reprintPastReceipt(docRef) {
+            const rec = groupedReceiptsList.find(r => r.docRef === docRef);
+            if (!rec) return;
+            openReceiptModal({
+                docRef: rec.docRef, mode: rec.mode, cid: rec.cid,
+                items: rec.items, cashReceived: rec.totalSell, dateTime: rec.dateTime
+            });
+        }
+
+        function openStockInBillDetail(docRef) {
+            const bill = groupedStockInBills.find(b => b.docRef === docRef);
+            if (!bill) return;
+            document.getElementById('billDetailTitle').innerText = `ใบรับยาเข้า ${bill.docRef}`;
+            document.getElementById('billDetailSub').innerText = `${bill.supplier} • ${bill.timestamp}`;
+            document.getElementById('billDetailMeta').innerHTML = `
+                <div class="bg-white p-2 rounded-xl border"><span class="text-gray-400 block text-[10px]">จำนวนรายการ</span><b>${bill.items.length} รายการ</b></div>
+                <div class="bg-emerald-50 p-2 rounded-xl border border-emerald-200 text-right"><span class="text-emerald-700 block text-[10px]">ต้นทุนรวมทั้งบิล</span><b class="text-emerald-700 text-sm">${bill.totalCost.toLocaleString('th-TH', { minimumFractionDigits: 2 })} ฿</b></div>
+            `;
+            document.getElementById('billDetailItemsBody').innerHTML = bill.items.map((it, idx) => `
+                <div class="p-3 rounded-2xl border border-gray-100 bg-gray-50/70 flex items-center gap-3">
+                    ${it.photoUrl ? `<img src="${it.photoUrl}" class="w-11 h-11 rounded-xl object-cover border flex-shrink-0" onclick="window.open('${it.photoUrl}')">` : `<div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-400 flex items-center justify-center flex-shrink-0"><i class="ph-fill ph-pill text-xl"></i></div>`}
+                    <div class="flex-1 min-w-0 text-xs">
+                        <div class="font-bold text-gray-800 truncate">${idx + 1}. ${it.drugName}</div>
+                        <div class="text-[10px] text-gray-500 font-mono">${it.lotNo} • Exp: ${it.expDate}</div>
+                        <div class="text-[11px] text-gray-600 mt-0.5">ทุน ${Number(it.unitCost).toFixed(2)}฿ • ขาย ${Number(it.sellingPrice||0).toFixed(2)}฿</div>
+                    </div>
+                    <div class="text-right text-xs flex-shrink-0">
+                        <div class="font-bold text-indigo-600">+${Number(it.qty).toLocaleString()} ${it.unit}</div>
+                        <div class="font-extrabold text-emerald-600">${Number(it.totalCost).toLocaleString('th-TH', { minimumFractionDigits: 2 })}฿</div>
+                    </div>
+                </div>
+            `).join('');
+            document.getElementById('btnPrintStockInBill').onclick = () => printStockInBillA4(bill);
+            const m = document.getElementById('modal-bill-detail');
+            m.classList.remove('hidden'); m.classList.add('flex');
+        }
+
+        function closeBillDetailModal() {
+            const m = document.getElementById('modal-bill-detail');
+            m.classList.add('hidden'); m.classList.remove('flex');
+        }
+
+        // =====================================
+        // 9. ใบเสร็จรับเงิน & พิมพ์เอกสาร
+        // =====================================
+        function openReceiptModal(receiptData) {
+            lastReceiptData = receiptData;
+            document.getElementById('receiptPaperSelect').value = receiptConfig.paperSize || '80mm';
+            renderReceiptHTML();
+            changeReceiptPaperSize(receiptConfig.paperSize || '80mm', false);
+            const m = document.getElementById('modal-receipt');
+            m.classList.remove('hidden'); m.classList.add('flex');
+        }
+
+        function closeReceiptModal() {
+            const m = document.getElementById('modal-receipt');
+            m.classList.add('hidden'); m.classList.remove('flex');
+        }
+
+        function changeReceiptPaperSize(size, saveNow = true) {
+            receiptConfig.paperSize = size;
+            const area = document.getElementById('receiptPrintArea');
+            const widths = { '58mm': '58mm', '80mm': '80mm', 'A5': '148mm', 'A4': '190mm' };
+            area.style.width = widths[size] || '80mm';
+            area.style.fontSize = size === '58mm' ? '11px' : '12px';
+            if (saveNow) apiPost('save_receipt_settings', receiptConfig).catch(() => {});
+        }
+
+        function renderReceiptHTML() {
+            if (!lastReceiptData) return;
+            const d = lastReceiptData;
+            const isNhso = d.mode === 'nhso';
+            const totalSell = d.items.reduce((s, i) => s + (i.qty * i.sellingPrice), 0);
+
+            const itemsHtml = d.items.map((item, idx) => `
+                <div style="display:flex; justify-content:space-between; margin-bottom:4px; gap:6px;">
+                    <div style="flex:1;">
+                        <div style="font-weight:600;">${idx + 1}. ${item.drugName}</div>
+                        <div style="font-size:0.85em; color:#666;">${item.qty} ${item.unit} × ${item.sellingPrice.toFixed(2)}</div>
+                    </div>
+                    <div style="font-weight:600; white-space:nowrap;">${(item.qty * item.sellingPrice).toFixed(2)}</div>
+                </div>
+            `).join('');
+
+            const paymentHtml = isNhso
+                ? `<div style="display:flex; justify-content:space-between; font-weight:700; color:#c2410c;"><span>สิทธิการรักษา</span><span>สปสช. (0.00 ฿)</span></div>
+                   <div style="display:flex; justify-content:space-between; font-size:0.9em; color:#555;"><span>มูลค่ายา</span><span>${totalSell.toFixed(2)} ฿</span></div>`
+                : `<div style="display:flex; justify-content:space-between; font-weight:700; font-size:1.15em;"><span>ยอดสุทธิ</span><span>${totalSell.toFixed(2)} ฿</span></div>
+                   <div style="display:flex; justify-content:space-between; font-size:0.9em; color:#555;"><span>รับเงินสด</span><span>${(d.cashReceived || totalSell).toFixed(2)} ฿</span></div>
+                   <div style="display:flex; justify-content:space-between; font-size:0.9em; color:#555;"><span>เงินทอน</span><span>${Math.max(0, (d.cashReceived || totalSell) - totalSell).toFixed(2)} ฿</span></div>`;
+
+            document.getElementById('receiptPrintArea').innerHTML = `
+                <div style="text-align:center; margin-bottom:10px;">
+                    <div style="font-weight:700; font-size:1.15em;">${receiptConfig.clinicName}</div>
+                    <div style="font-size:0.85em; color:#555; white-space:pre-line; margin-top:2px;">${receiptConfig.clinicAddress}</div>
+                    <div style="font-size:0.85em; color:#555;">โทร. ${receiptConfig.clinicPhone}</div>
+                </div>
+                <div style="border-top:1px dashed #999; border-bottom:1px dashed #999; padding:6px 0; margin-bottom:8px; font-size:0.85em;">
+                    <div style="display:flex; justify-content:space-between;"><span>เลขที่: <b>${d.docRef}</b></span><span>${d.dateTime}</span></div>
+                    <div style="display:flex; justify-content:space-between; margin-top:2px;">
+                        <span>ประเภท: <b>${isNhso ? 'ให้บริการ สปสช.' : 'ขายยาปกติ'}</b></span>
+                        ${d.cid ? `<span>CID: ${d.cid}</span>` : ''}
+                    </div>
+                </div>
+                <div style="margin-bottom:8px;">${itemsHtml}</div>
+                <div style="border-top:1px dashed #999; padding-top:8px; margin-bottom:10px;">${paymentHtml}</div>
+                <div style="text-align:center; font-size:0.85em; color:#666; border-top:1px dashed #ccc; padding-top:8px;">${receiptConfig.footerText}</div>
+            `;
+        }
+
+        function printReceipt() {
+            const size = receiptConfig.paperSize || '80mm';
+            const pageRule = (size === '58mm' || size === '80mm') ? `${size} auto` : size;
+            const content = document.getElementById('receiptPrintArea').innerHTML;
+            const win = window.open('', '_blank', 'width=450,height=650');
+            win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>พิมพ์ใบเสร็จ</title><link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;700&display=swap" rel="stylesheet"><style>@page{size:${pageRule};margin:4mm;}body{font-family:'Kanit',sans-serif;margin:0;padding:4px;color:#111;font-size:${size==='58mm'?'11px':'12px'};}</style></head><body>${content}<script>window.onload=function(){window.print();setTimeout(()=>window.close(),300);};<\/script></body></html>`);
+            win.document.close();
+        }
+
+        function printStockInBillA4(bill) {
+            const rowsHtml = bill.items.map((it, i) => `<tr><td style="text-align:center;">${i+1}</td><td>${it.drugName}</td><td style="font-family:monospace;">${it.lotNo}</td><td style="text-align:center;">${it.expDate}</td><td style="text-align:right;font-weight:600;">${Number(it.qty).toLocaleString()} ${it.unit}</td><td style="text-align:right;">${Number(it.unitCost).toFixed(2)}</td><td style="text-align:right;font-weight:600;">${Number(it.totalCost).toLocaleString('th-TH',{minimumFractionDigits:2})}</td></tr>`).join('');
+            const win = window.open('', '_blank', 'width=900,height=1000');
+            win.document.write(`<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8"><title>ใบรับเข้า ${bill.docRef}</title><link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet"><style>@page{size:A4 portrait;margin:15mm;}body{font-family:'Sarabun',sans-serif;font-size:14px;}table{width:100%;border-collapse:collapse;margin-top:12px;}th,td{border:1px solid #cbd5e1;padding:7px 9px;}th{background:#f1f5f9;}</style></head><body><div style="display:flex;justify-content:space-between;border-bottom:2px solid #3730a3;padding-bottom:10px;"><div><b style="font-size:20px;">${receiptConfig.clinicName}</b><div>${receiptConfig.clinicAddress}</div><div>โทร. ${receiptConfig.clinicPhone}</div></div><div style="text-align:right;"><h2 style="margin:0;color:#3730a3;">ใบรับยาเข้าสต็อก</h2><div>เลขที่: <b>${bill.docRef}</b></div><div>วันที่: ${bill.timestamp}</div><div>Supplier: ${bill.supplier}</div></div></div><table><thead><tr><th>ลำดับ</th><th>รายการยา</th><th>Lot No.</th><th>Exp</th><th>จำนวน</th><th>ทุน/หน่วย</th><th>รวมเงิน</th></tr></thead><tbody>${rowsHtml}<tr style="background:#eef2ff;font-weight:700;"><td colspan="6" style="text-align:right;">ยอดรวมต้นทุนทั้งสิ้น</td><td style="text-align:right;">${bill.totalCost.toLocaleString('th-TH',{minimumFractionDigits:2})}</td></tr></tbody></table><script>window.onload=function(){window.print();};<\/script></body></html>`);
+            win.document.close();
+        }
+
+        // =====================================
+        // 10. ตั้งค่าร้าน & การเชื่อมต่อ
+        // =====================================
+        function openSettingsModal() {
+            document.getElementById('setApiUrl').value = getApiUrl();
+            document.getElementById('setShopName').value = receiptConfig.clinicName || localStorage.getItem(LS_SHOP_KEY) || '';
+            document.getElementById('setShopPhone').value = receiptConfig.clinicPhone || '';
+            document.getElementById('setShopAddress').value = receiptConfig.clinicAddress || '';
+            document.getElementById('setShopFooter').value = receiptConfig.footerText || '';
+            const m = document.getElementById('modal-settings');
+            m.classList.remove('hidden'); m.classList.add('flex');
+        }
+
+        function closeSettingsModal() {
+            const m = document.getElementById('modal-settings');
+            m.classList.add('hidden'); m.classList.remove('flex');
+        }
+
+        async function saveAppSettings() {
+            const url = document.getElementById('setApiUrl').value.trim();
+            const name = document.getElementById('setShopName').value.trim();
+            if (!url) { showModernAlert("กรุณาใส่ URL", "กรุณาระบุ URL ของ Google Apps Script (/exec)", "warning"); return; }
+
+            localStorage.setItem(LS_API_KEY, url);
+            if (name) {
+                localStorage.setItem(LS_SHOP_KEY, name);
+                receiptConfig.clinicName = name;
+            }
+            receiptConfig.clinicPhone = document.getElementById('setShopPhone').value.trim();
+            receiptConfig.clinicAddress = document.getElementById('setShopAddress').value.trim();
+            receiptConfig.footerText = document.getElementById('setShopFooter').value.trim();
+            applyShopNameUI(receiptConfig.clinicName);
+
+            closeSettingsModal();
+            showPageLoader('กำลังบันทึกการตั้งค่าและเชื่อมต่อระบบ...');
+            try {
+                await apiPost('save_receipt_settings', receiptConfig);
+                await bootMobileApp(true);
+                showQuickToast("บันทึกการตั้งค่าเรียบร้อยแล้ว");
+            } catch (e) {
+                await bootMobileApp(true);
+            }
+        }
+
+        // =====================================
+        // 11. เริ่มต้นทำงานทันทีที่เปิดหน้าเว็บ
+        // =====================================
+        (function initApp() {
+            const stockInView = document.getElementById('view-stockin');
+            if (stockInView) {
+                stockInView.addEventListener('input', scheduleStockInDraftSave);
+                stockInView.addEventListener('change', scheduleStockInDraftSave);
+            }
+            restoreStockInDraft();
+            bootMobileApp(false);
+        })();
+    </script>
+</body>
+</html>
